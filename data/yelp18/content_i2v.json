@@ -1,0 +1,1 @@
+{"source": "item2vec_skipgram", "vocab": 38049, "c_dim": 128, "window": 5, "epochs": 20, "seed": 0, "n_users": 31668, "n_pairs": 9058632}
