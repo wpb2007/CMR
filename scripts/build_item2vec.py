@@ -51,9 +51,13 @@ def build_item2vec_basis(domain: str, c_dim: int = 128, window: int = 5,
     print(f"[i2v:{domain}] {len(seqs)} users, raw items={n_raw}, "
           f"vocab(after +1 shift)={vocab}", flush=True)
 
-    # ---- build the (center_idx, context_item) skip-gram pair lists ONCE --
-    # Memory-safe: cap total pairs by sampling centers per user (large
-    # corpora like amazon_books would otherwise build 100M+ pairs).
+    # ---- build the (center_item, context_item) skip-gram pair lists ONCE --
+    # Both sides are ITEM ids shifted by +1 to match the model's embedding
+    # table (0 = padding, item s -> row s+1, same convention as
+    # build_i2i_basis).  BUGFIX: the original appended the SEQUENCE
+    # POSITION i as the center, which trained the first ~60 rows of the
+    # item table as position vectors and polluted the real item vectors;
+    # the center is the item at position i, i.e. u[i] + 1.
     centers: list[int] = []
     context: list[int] = []
     rng0 = np.random.default_rng(seed)
@@ -62,11 +66,12 @@ def build_item2vec_basis(domain: str, c_dim: int = 128, window: int = 5,
         L = len(u)
         idx = np.arange(L) if L <= 60 else rng0.choice(L, 60, replace=False)
         for i in idx:
+            c = u[i] + 1                      # shifted index of the center item
             for j in range(max(0, i - window), min(L, i + window + 1)):
                 if j == i:
                     continue
-                centers.append(i)
-                context.append(u[j])
+                centers.append(c)
+                context.append(u[j] + 1)      # shifted index of the context item
         if len(centers) > max_pairs:
             break
     n_pairs = len(centers)

@@ -100,7 +100,9 @@ class SimilarityRetriever(nn.Module):
         scores = scores.masked_fill(~bank_mask, -1e4)
         w = F.softmax(scores, dim=-1)
         m = (w.unsqueeze(-1) * bank_emb).sum(dim=1)
-        return m, w
+        # empty bank => zero weights (paper: padding slots w_j = 0)
+        has_bank = bank_mask.any(dim=1, keepdim=True).float()
+        return m * has_bank, w * has_bank
 
 
 class ContentRetriever(nn.Module):
@@ -125,7 +127,9 @@ class ContentRetriever(nn.Module):
         scores = scores.masked_fill(~bank_mask, -1e4)
         w = F.softmax(scores, dim=-1)
         m = (w.unsqueeze(-1) * bank_emb).sum(dim=1)
-        return m, w
+        # empty bank => zero weights (paper: padding slots w_j = 0)
+        has_bank = bank_mask.any(dim=1, keepdim=True).float()
+        return m * has_bank, w * has_bank
 
 
 RETRIEVERS = {c.name: c for c in [NoRetriever, UniformRetriever,
