@@ -1,16 +1,12 @@
-"""Train one named MAIN-TABLE row to a collision-free checkpoint dir.
 
-Needed because the books CMR-i2i checkpoint behind the published 0.0351
-was overwritten by later sweeps (every closure run reused
-ck/closure_amazon_books_<tag>_s0).  This script retrains the exact same
-config with the exact same seed, saves under ck/main_<domain>_<name>_s<seed>
-(never reused by the closure drivers), and reports HR@10/NDCG@10/MRR@10
-plus a drift check against the published HR@10.
 
-Usage:
-  python -m scripts.main_ref --domain amazon_books --name cmr_i2i \
-      --expect 0.0351
-"""
+
+
+
+
+
+
+
 from __future__ import annotations
 import argparse, json, time
 from pathlib import Path
@@ -22,7 +18,7 @@ from mlmemory.metrics import multi_k_metrics
 from mlmemory.model import MemorySASRec
 from scripts.focused_run import DEV
 
-# the exact H full-optimal base (closure_bases_override.json / joint_books_H)
+
 BOOKS_H = dict(B=256, R=10, g_init=0.9, T=0.3, RT=0.2,
                n_layers=2, dropout=0.1, AG=False,
                epochs=160, patience=10, lr=0.0005, bs=1024)

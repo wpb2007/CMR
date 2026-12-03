@@ -1,8 +1,8 @@
-"""Does a transition-retrieval prior ADD to a trained sequence model?
-Trains SASRec (standard init, books, 20ep), then sweeps the fusion weight
-on val between the model logits and the train-derived transition KNN
-prior over the context.  Decides whether 'retrieval + sequence model' is a
-real contribution or just item-KNN in disguise."""
+
+
+
+
+
 from __future__ import annotations
 import numpy as np, scipy.sparse as sp, torch
 from mlmemory.data import DataConfig, load_all
@@ -34,7 +34,7 @@ for ep in range(1,EPOCHS+1):
     if v>best: best,bestsd=v,{k:t.clone() for k,t in m.state_dict().items()}
     if ep%5==0: print(f"  ep{ep} val={v:.4f} best={best:.4f}",flush=True)
 m.load_state_dict(bestsd); m.eval()
-# model scores + knn prior on val
+
 def fused(lam, k=10, bs=1000):
     hits=[]
     for i in range(0,len(va),bs):

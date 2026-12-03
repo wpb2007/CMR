@@ -1,15 +1,15 @@
-"""Build a frozen SEMANTIC content basis from Amazon book titles.
 
-Why: the PPMI/SVD i2i basis explains only ~2% of the co-occurrence
-structure and is indistinguishable from a random basis in the ablation
-(books R=2: full 0.0443 vs crand 0.0456).  A semantic basis from the item
-text is the remaining legitimate way to make 'which items are retrieved'
-matter.
 
-Input : data/amazon_books/item_meta.json   (asin -> title/categories)
-        data/amazon_books/item_list.txt    (asin -> internal id)
-Output: data/amazon_books/content_sem.pt   (vocab x 384, row0 = 0)
-"""
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import json
 from pathlib import Path

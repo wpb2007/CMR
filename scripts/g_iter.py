@@ -1,23 +1,23 @@
-"""Auto coordinate-descent to a STRICT fixed point for the books table-3.
 
-Requirement: every row's argmax tier must BE the base tier (no "2xSE tie"
-fallback allowed).  So we iterate: sweep -> if some factor's argmax != base,
-move that factor to its argmax -> sweep again -> ... -> converged.
-Then run the 7-row ablation on the converged base and check the iron rule.
 
-Rounds are capped at MAX_ROUNDS; if still drifting, we stop and report the
-cycle honestly instead of looping forever.
-"""
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import json, os, subprocess, sys, time
 from pathlib import Path
 
-PY = "/home/wpb/mem_repro/.venv/bin/python"
-ROOT = Path("/data/wpb/Mobi++/代码_优化版")
+PY = "python"
+ROOT = Path(".")
 R = ROOT / "results/focused_internal"
-L = Path("/data/wpb/Mobi++/原始数据")
+L = ROOT / "data"
 MAX_ROUNDS = 3
-NPAR = 4                     # parallel processes sharing the GPU
+NPAR = 4
 PROTO = dict(RT=0.2, lr=0.0005, bs=1024,
              basis="data/amazon_books/content_i2i.pt")
 
@@ -25,7 +25,7 @@ TAG2 = {
     "E40": ("epochs", 40), "E80": ("epochs", 80), "E160": ("epochs", 160),
     "B64": ("B", 64), "B128": ("B", 128), "B256": ("B", 256), "B512": ("B", 512),
     "R10": ("R", 10), "R20": ("R", 20), "R50": ("R", 50),
-    "G05": ("g_init", 0.0), "G73": ("g_init", 0.9), "G79": ("g_init", 1.3),
+    "g_0.50": ("g_init", 0.0), "g_0.73": ("g_init", 0.9), "g_0.79": ("g_init", 1.3),
     "T01": ("T", 0.1), "T02": ("T", 0.2), "T03": ("T", 0.3),
     "L2": ("n_layers", 2), "L4": ("n_layers", 4),
     "D01": ("dropout", 0.1), "D30": ("dropout", 0.3),
@@ -35,7 +35,7 @@ FACTORS = {
     "epochs": ["E40", "E80", "E160"],
     "B": ["B64", "B128", "B256", "B512"],
     "R": ["R10", "R20", "R50"],
-    "g_init": ["G05", "G73", "G79"],
+    "g_init": ["g_0.50", "g_0.73", "g_0.79"],
     "T": ["T01", "T02", "T03"],
     "n_layers": ["L2", "L4"],
     "dropout": ["D01", "D30"],
@@ -61,7 +61,7 @@ def tags_to_run(base):
 
 
 def launch(base, tags, rnd):
-    # split into NPAR chunks
+
     chunks = [tags[i::NPAR] for i in range(NPAR)]
     procs = []
     for i, ch in enumerate(chunks):
@@ -83,7 +83,7 @@ def launch(base, tags, rnd):
 
 def merge(base, outs, rnd):
     d = {}
-    # REF must be trained this round (first chunk starts with REF? ensure explicitly)
+
     for o in outs:
         if o.exists():
             for r in json.load(open(o)):
@@ -94,7 +94,7 @@ def merge(base, outs, rnd):
 
 
 def check(d, base):
-    # build tier->value, using REF as the base tier
+
     ref = d.get("REF", {}).get("test_hr10")
     res = {}
     drift = []
@@ -154,7 +154,7 @@ def main():
         if rnd == MAX_ROUNDS:
             log("[STOP] max rounds reached without fixed point; report cycle honestly")
             return
-        # build next base = current base with drifted factors moved to argmax
+
         nb = dict(base)
         for f in drift:
             st, vals, best = res[f]

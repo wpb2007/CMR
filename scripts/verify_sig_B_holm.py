@@ -1,16 +1,16 @@
-"""Holm step-down correction for the main-table significance claims.
 
-Families (alpha=0.05):
-  * per-metric family: 12 table rows x 2 domains = 24 p-values each
-    (HR@5, HR@10, NDCG@10, MRR@10)
-  * global family: all 96 cells at once
 
-Input:  verify_sig_B.json (checkpoint re-evaluation, paired t per cell)
-Output: verify_sig_B_holm.json  (corrected verdicts, unchanged p-values)
 
-Holm rule: sort p_(1)<=...<=p_(m); p_(i) is significant if
-p_(i) <= (m-i+1)/m * alpha; once one fails, all larger ones fail.
-"""
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import json
 from pathlib import Path
@@ -25,8 +25,8 @@ COLS = ["hr@5", "hr@10", "ndcg@10", "mrr@10"]
 
 
 def holm(ps):
-    """Return (kept_flags, adjusted_p).  p_adj = max of the stepwise
-    thresholds (standard Holm adjusted p), capped at 1."""
+
+
     n = len(ps)
     order = sorted(range(n), key=lambda i: ps[i])
     kept = [False] * n
@@ -38,7 +38,7 @@ def holm(ps):
         running = p_adj[i]
         if ps[i] <= thr:
             kept[i] = True
-        # else: all remaining (larger p) fail; keep running threshold
+
     return kept, p_adj
 
 
@@ -63,7 +63,7 @@ def main():
                        "significant_after_holm": bool(kept[i])}
                       for i, (m, dom, p) in enumerate(fam)]}
         print(f"{k:8s} Holm({len(fam)}): significant {n_sig}/{len(fam)}")
-    # global family
+
     fam = [(m, dom, k, d["sig"][m][dom][k]["p_t"])
            for m in ORDER for dom in DOMS for k in COLS]
     kept, _ = holm([p for *_, p in fam])

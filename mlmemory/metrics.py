@@ -7,18 +7,18 @@ import torch
 @torch.no_grad()
 def multi_k_metrics(model, samples, device, ks=(5, 10, 20), batch_size=512,
                    return_arrays=False):
-    """HR@k, NDCG@k and MRR@k for several k in one pass.
 
-    Computes top-kmax scores once and derives smaller k from it.
-    Returns a dict {f'hr@{k}': ..., f'ndcg@{k}': ..., f'mrr@{k}': ...}.
-    With return_arrays=True the dict also carries f'hr@{k}_arr' /
-    f'ndcg@{k}_arr' / f'mrr@{k}_arr': one float per sample (for paired
-    significance tests across model variants).
 
-    MRR@k = mean(1/rank) over samples whose target is ranked <= k
-    (0 otherwise) -- standard truncated MRR over the same top-k pool as
-    HR@k / NDCG@k.
-    """
+
+
+
+
+
+
+
+
+
+
     model.eval()
     kmax = max(ks)
     all_hits = {k: [] for k in ks}

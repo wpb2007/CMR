@@ -1,24 +1,24 @@
-"""
-Main experiment: multi-domain main table + seed statistics.
 
-Grid:  domain in {ml-1m, amazon_books, yelp18, mind}
-       strategy in {none, random, recency, sim, content}
-       seed in {0, 1, 2}
-       fixed geometry: bank_max=256, recent_len=20
 
-    - ml-1m / amazon_books / yelp18: LCF user-level protocol
-    - mind: impression-level protocol (each eval impression keeps its
-      own frozen history; selection ids select, final ids test)
 
-The 'content' strategy automatically uses the REAL LLM2Vec news-title
-semantics on mind, and seeded random projections elsewhere.
 
-Each config runs scripts/train.py and lands in
-    results/main/<domain>/<strategy>_s<seed>.json
-The runner supports --resume and aggregates:
-    results/main/main_table.{md,csv}
-Significance tests: scripts/significance.py.
-"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 
 import argparse
@@ -39,8 +39,8 @@ RECENT_LEN = 20
 LR = 0.002
 TEMPERATURE = 0.1
 BATCH_SIZE = 512
-# per-domain epochs (bigger corpora / noisier val get fewer epochs;
-# mind has a huge candidate space so it trains a bit longer)
+
+
 DOMAIN_EPOCHS = {"ml-1m": 20, "amazon_books": 15, "yelp18": 15, "mind": 20}
 DOMAIN_BATCH = {"ml-1m": 512, "amazon_books": 1024, "yelp18": 1024,
                 "mind": 256}

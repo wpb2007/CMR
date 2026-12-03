@@ -1,21 +1,21 @@
-"""
-Supplementary experiments (all single-domain, default amazon_books).
 
-  S1. efficiency      params / forward FLOPs / inference latency per model
-                      variant (none vs sim vs content), same architecture.
-  S2. learnable tau   inspect the converged log-temperature of the sim /
-                      content retrievers across seeds (is retrieval sharp
-                      or diffuse?).
-  S3. weight profile  on a fixed evaluation batch, report bank-weight
-                      entropy and top-5 weight mass for each strategy,
-                      to show *how* the module reads memory.
-  S4. content basis   content vs null-basis (zero content): does the
-                      content signal itself matter, or only the retrieval
-                      structure?
 
-Everything is read-only over already-trained best checkpoints; it does
-NOT train.  Run AFTER main_experiment.py / ablation.py for the domain.
-"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 
 import argparse
@@ -57,11 +57,11 @@ def _load(cfg, strat, seed, vocab, device, cdir, content=None):
 
 
 def _flops_forward(model, ctx, bank, bm):
-    """Rough FLOPs of one forward (attention + FFN + scoring)."""
+
     B, L, D = ctx.shape[0], ctx.shape[1], 128
     n_layers = len(model.blocks)
     attn = 4 * n_layers * B * L * D * D
-    ffn = 4 * n_layers * B * L * D * D   # 2 linear layers ~ 2*D*ffn*2
+    ffn = 4 * n_layers * B * L * D * D
     emb = 2 * B * L * D
     total = attn + ffn + emb
     return int(total)
@@ -80,7 +80,7 @@ def main():
                          map_location="cpu") \
         if args.strategy == "content" else None
 
-    # --- S1 efficiency + S2 tau + S3 weight profile ---------------------
+
     rows = []
     sample = test[:512]
     ctx = torch.stack([s.context for s in sample]).to(device)
@@ -91,7 +91,7 @@ def main():
             m = _load(cfg, strat, seed, vocab, device, args.ckdir, content)
             n_params = sum(p.numel() for p in m.parameters())
             flops = _flops_forward(m, ctx, bank, bm)
-            # latency
+
             with torch.no_grad():
                 for _ in range(3):
                     m.topk_scores(ctx, bank, bm, k=20)
@@ -101,17 +101,17 @@ def main():
                 for _ in range(reps):
                     m.topk_scores(ctx, bank, bm, k=20)
                 lat = (time.time() - t0) / reps
-            # learnable temperature / lambda
+
             extra = {}
             if hasattr(m.strategy_module, "log_tau"):
                 extra["tau"] = float(m.strategy_module.log_tau.exp())
             if hasattr(m.strategy_module, "log_lambda"):
                 extra["lambda"] = float(m.strategy_module.log_lambda.exp())
-            # weight profile on the eval batch.
-            # forward returns (h, m, w); w is the (B, bank_max) bank-weight
-            # matrix (m is the (B, D) aggregated memory token).  Rows whose
-            # bank has no valid slot (MIND: ~half of impressions) carry all
-            # zero weights and are excluded from the profile.
+
+
+
+
+
             with torch.no_grad():
                 _, _, mw = m(ctx, bank, bm)
             wsum = mw.sum(dim=1, keepdim=True)
@@ -122,7 +122,7 @@ def main():
                               wsel.clamp_min(1e-9).log()).sum(1).mean())
                 top5 = float(wsel.topk(5, dim=1).values.sum(1).mean())
             else:
-                # 'none': bank weights are all zero by design
+
                 ent, top5 = 0.0, 0.0
             rows.append({
                 "strategy": strat, "seed": seed, "domain": args.domain,
@@ -138,13 +138,13 @@ def main():
     for r in rows:
         print(r)
 
-    # --- S4 content vs null basis (needs a content-trained model) --------
+
     if args.strategy == "content" and args.null_basis:
         null = torch.load(args.null_basis, map_location="cpu")
         base = _load(cfg, "content",
                      int(args.seeds.split(",")[0]), vocab, device, args.ckdir,
                      content)
-        # temporarily swap content basis to null and re-score test
+
         base.content_features.data.copy_(null.to(base.content_features.device))
         res = multi_k_metrics(base, test, device, ks=(10,),
                               batch_size=512)

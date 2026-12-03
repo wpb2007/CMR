@@ -1,9 +1,10 @@
-"""Fill the parameter grid gaps (40ep s0, i2i basis, G73 unless noted):
-  books/yelp : B=256 (bank capacity grid 64/128/256/512)
-  yelp18     : G9 (gate_init=1.3 -> g0=0.79, gate-init grid 0.5/0.73/0.79)
-  yelp18     : 80ep (epoch grid 40/80/160; P160=160ep already exists)
-Output: results/focused_internal/param_gap.json
-"""
+
+
+
+
+
+
+
 from __future__ import annotations
 import json, time
 from pathlib import Path

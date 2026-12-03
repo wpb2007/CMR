@@ -1,18 +1,18 @@
-"""Module ablation (advisor's iron rule: removing any of our own modules
-must LOWER performance).  Per domain, train the FULL model and each
-ablated variant on the same seed / same config, compare i2i HR@10.
 
-Ablations (all on content_i2i, G73 gate unless stated):
-  full        learnable gate g, mem_proj on, learnable tau   (CMR-full)
-  gate_f05    gate PINNED at 0.5 (no learned trust)
-  mm1         gate PINNED at 1.0  (original code: hard full-weight injection)
-  no_proj     use_mem_proj=False (raw weighted sum, no learned memory proj)
-  fix_tau     fixed_temperature=True (retrieval tau frozen at init)
-  crand       same model, content basis swapped to random degraded basis
-Extra param-grid points (books/yelp, 40ep): temperature T in {0.1, 0.3}
 
-Output: results/focused_internal/ablation_<dom>.json
-"""
+
+
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import json, time
 from pathlib import Path
@@ -116,7 +116,7 @@ def main():
             print(f"  {tag:8s} i2i HR@10={hr:.4f} gate={gate:.3f} "
                   f"bep={bep} ({time.time()-t0:.0f}s cum)", flush=True)
             del m
-        # temperature grid points (param table gap)
+
         for tv in [0.1, 0.3]:
             tag = f"T{tv}"
             a = dict(ABL["full"], gate_frozen=False)

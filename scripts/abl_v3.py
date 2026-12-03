@@ -1,18 +1,15 @@
-"""Ablation grid for the NEW protocol (R=3, standard init, v3), books.
 
-Iron rule: every row must be BELOW `full` on HR@10.  Rows (same shape as
-the previous 7-row ablation, adapted to v3):
 
-  full      content-selective retrieval, learnable scalar gate, proj, i2i basis
-  gate_f05  gate frozen at 0.5
-  mm1       gate pinned to 1.0 (old-code behaviour)
-  no_proj   retrieval query uses the raw frozen content vectors (no proj)
-  crand     random content basis (content signal destroyed)
-  uniform   uniform weights over the bank (no selection at all)
-  none      memory term removed (identical backbone)
 
-Output: results/focused_internal/abl_v3_books.json (append-safe).
-"""
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import argparse, json, time
 from pathlib import Path

@@ -1,12 +1,12 @@
-"""Hard top-k memory retrieval: does CONTENT SELECTION finally matter?
 
-Books, R=2, T=0.15, B=256, standard init.  Arms:
-  i2i_k{k}   content basis, hard top-k, uniform weight inside the selection
-  rand_k{k}  random basis, same selection size (content signal destroyed)
-  none       no memory term (reference)
-If i2i > rand and i2i > none, content-based selection is real; otherwise
-the module's selection component is not identifiable on this data.
-"""
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import argparse, json, time
 from pathlib import Path
@@ -20,7 +20,7 @@ from mlmemory.content import random_content_basis
 from scripts.focused_run import DEV
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--arm", required=True)          # i2i_k3 / rand_k3 / none
+ap.add_argument("--arm", required=True)
 ap.add_argument("--T", type=float, default=0.15)
 ap.add_argument("--B", type=int, default=256)
 ap.add_argument("--R", type=int, default=2)

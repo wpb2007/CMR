@@ -1,10 +1,10 @@
-"""Cross-domain unified-recipe check: per factor, is the argmax tier the
-SAME across all three domains (books/yelp/mind) on the shared recipe R*?
 
-R* = 160ep / B256 / R10 / g0~0.73(g_init0.9) / T0.2 / 2 layers / d0.1 / scalar gate.
-Every row in closure_{dom}.json was trained at R* with exactly that one
-factor moved, so the argmax tier per domain is directly comparable.
-"""
+
+
+
+
+
+
 from __future__ import annotations
 import json
 from pathlib import Path

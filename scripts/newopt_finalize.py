@@ -1,15 +1,15 @@
-"""NEW_OPT finalize: re-score existing checkpoints (fast) + train any that
-are missing, then merge into newopt_<dom>.json and emit an extend-verdict.
 
-Usage:
-  python -m scripts.newopt_finalize --domain amazon_books --seeds 0
-  python -m scripts.newopt_finalize --domain yelp18 --seeds 1,2
 
-Reuses ck/newopt_<dom>_<kind>_<key>_s<seed>/best.pt when present (re-score
-only, no retrain); trains fresh when absent.  Merges per-seed P160 +
-ablation40 + paired chain, writes seeds_run, prints a machine-readable
-verdict line:  VERDICT_JSON={"extend":bool,"reasons":[...]}
-"""
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import argparse, json, time
 from pathlib import Path
@@ -25,17 +25,17 @@ from scripts.newopt_suite import (NEWOPT, STRAT, P160_VARIANTS, ABL,
 
 
 def verdict(dom, d):
-    """Judge whether this domain's NEW_OPT result 'needs more seeds'."""
+
     thr = 0.030 if dom == "amazon_books" else 0.017
     p160 = d["P160"]
     i2i = [p160["content_i2i"][s]["hr10"] for s in p160["content_i2i"]]
     i2i_mean = float(np.mean(i2i))
-    # per-seed paired p (worst case = the least significant seed)
+
     worst_rnd = max(d["paired_P160"][s]["i2i_vs_random"]["p"]
                     for s in d["paired_P160"])
     worst_none = max(d["paired_P160"][s]["i2i_vs_none"]["p"]
                      for s in d["paired_P160"])
-    # iron rule on the ablation mean across seeds present
+
     ab = d["ablation40"]
     full = float(np.mean([ab["full"][s]["hr10"]
                            for s in ab["full"]]))
@@ -85,7 +85,7 @@ def main():
                       map_location="cpu").to(DEV, dtype=torch.float32)
     crand = random_content_basis(vocab, c_dim=128, seed=0).to(DEV,
                                                                dtype=torch.float32)
-    # per-seed arrays for the paired chain (only for the seeds we (re)score)
+
     arrs = {s: {} for s in seeds}
 
     def score(vtag, variant, a, seed):
@@ -123,7 +123,7 @@ def main():
             print(f"  [{dom} ABL40] {tag:9s} s{s} HR={arr.mean():.4f} "
                   f"({note}, {time.time()-t0:.0f}s)", flush=True)
 
-    # merge existing + new seeds, recompute paired for the seeds we (re)scored
+
     existing["P160"] = P160
     existing["ablation40"] = ABL40
     existing["paired_P160"] = existing.get("paired_P160", {})

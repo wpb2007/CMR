@@ -1,17 +1,17 @@
-"""Self-healing watchdog for the H-base ablation rows.
 
-Loops until all 7 ablation tags exist in abl_h_*.json.  For any missing tag
-that has no live process, relaunch it as a single-row job.  Handles the
-"process silently dies" failure mode we hit twice today.
-"""
+
+
+
+
+
 from __future__ import annotations
 import json, glob, os, subprocess, sys, time
 from pathlib import Path
 
 PY = "/home/wpb/mem_repro/.venv/bin/python"
-ROOT = Path("/data/wpb/Mobi++/代码_优化版")
+ROOT = Path(".")
 R = ROOT / "results/focused_internal"
-L = Path("/data/wpb/Mobi++/原始数据")
+L = ROOT / "data"
 TAGS = ["gate_f05", "mm1", "no_proj", "fix_tau", "crand", "random", "none"]
 OUTMAP = {"gate_f05": "gf", "mm1": "mm1", "no_proj": "np", "fix_tau": "ft",
           "crand": "cr", "random": "rnd", "none": "none"}
@@ -63,7 +63,7 @@ def main():
         for t in missing:
             if t in lv:
                 continue
-            # is it "in progress but not yet written"? check if its log grew recently
+
             launch(t)
         time.sleep(240)
     print("[watch] gave up after 40 rounds", flush=True)

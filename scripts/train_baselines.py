@@ -1,13 +1,13 @@
-"""Train + evaluate every main-table baseline under the CMR protocol.
 
-Same data (LCF, left-padded R-item context), same full-vocabulary
-softmax, same val-HR@10 early stopping, same 160-epoch cap and patience
-10 as the CMR P160/H runs, same seed.  Baselines do not use the memory
-bank, but the loader is configured with the domain's B/R so the
-evaluation sets are character-for-character the CMR ones.
 
-Output: results/focused_internal/main_baselines.json (append-safe).
-"""
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import argparse, json, time
 from pathlib import Path
@@ -19,7 +19,7 @@ from mlmemory.metrics import multi_k_metrics
 from mlmemory.baselines import BASELINES
 from scripts.focused_run import DEV
 
-# protocol per domain = the CMR cell it is compared against
+
 PROTO = {
     "amazon_books": dict(B=256, R=3, lr=0.0005, bs=1024,
                          content="data/amazon_books/content_i2i.pt"),
@@ -70,7 +70,7 @@ def main():
             continue
         torch.manual_seed(args.seed); np.random.seed(args.seed)
         m = build(name, vocab, dom, content)
-        with torch.no_grad():                      # standard init (11-05)
+        with torch.no_grad():
             m.embedding.weight.normal_(0, args.init)
             m.embedding.weight[0].zero_()
         opt = torch.optim.Adam(m.parameters(), lr=p["lr"])

@@ -1,13 +1,13 @@
-"""Option B verification: re-evaluate every checkpoint (books + yelp),
-recompute HR/NDCG/MRR@10 from the test split, compare with the stored
-JSON values, and run paired tests (CMR vs each method) on per-sample
-arrays.
 
-This is the ONLY source used for the final table numbers -- nothing is
-copied from JSON without a checkpoint re-evaluation match.
 
-Output: results/focused_internal/verify_sig_B.json
-"""
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import json
 from pathlib import Path
@@ -71,7 +71,7 @@ def arrs(m, test):
 
 
 def paired(a, b):
-    """a = baseline array, b = CMR array (paired per sample)."""
+
     d = b - a
     nz = d != 0
     p = float(stats.ttest_rel(b, a)[1])

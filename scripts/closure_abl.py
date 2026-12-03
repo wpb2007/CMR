@@ -1,21 +1,21 @@
-"""Ablation + baseline re-run on each domain's CONVERGED optimal combo.
 
-Advisor rule: ablations and baselines must sit on the optimal combo (the
-same base the parameter table converged to), not on an older tuned base.
 
-Per domain (base = closure_<dom> REF cfg):
-  full        : i2i content, learnable scalar gate, mem proj, learnable tau
-  gate_f05    : gate frozen at 0.5
-  mm1         : gate pinned ~1.0
-  no_proj     : memory projection removed
-  fix_tau     : retrieval tau frozen
-  crand       : seeded random content basis (content signal ablated)
-  random      : random-bank retrieval, no content
-  none        : no memory at all (plain SASRec-ish)
 
-Iron rule: every ablation must be < full (else report honestly).
-Output: results/focused_internal/closure_abl_<dom>.json (append-safe).
-"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import argparse, json, time
 from pathlib import Path
@@ -29,7 +29,7 @@ from mlmemory.content import random_content_basis
 from scripts.focused_run import DEV
 from scripts.fullopt_closure import BASES, base_for
 
-# sibling-module import of the closure bases is fine; DeepSeek-safe.
+
 ABL = {
     "full":     dict(gate_frozen=False, gate_init=None, use_mem_proj=True,
                      fixed_temp=False, crand=False, strat="content"),
@@ -117,7 +117,7 @@ def main():
     if out.exists():
         for r in json.load(open(out)):
             done[r["tag"]] = r
-    # reuse the converged closure REF as the "full" row (same config, same seed)
+
     try:
         ff = args.full_file or f"results/focused_internal/closure_{dom}.json"
         cref = {r["tag"]: r for r in json.load(open(ff))}["REF"]

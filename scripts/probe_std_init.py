@@ -1,12 +1,10 @@
-"""Standard-init (N(0,0.02)) controlled probes on books.
 
-Only the embedding init changes vs the published protocol; everything else
-(H base geometry, seed, optimizer, schedule) is identical.  Used to decide
-whether the memory module still helps once the backbone is not crippled by
-the codebase's default N(0,1) init.
 
-Runs: strategy (content|none), temperature T, gate_init g, epochs.
-"""
+
+
+
+
+
 from __future__ import annotations
 import argparse, json, time
 from pathlib import Path

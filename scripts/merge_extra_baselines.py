@@ -1,9 +1,9 @@
-"""Merge per-model extra baseline JSONs into the canonical bas_ref_<dom>.json.
 
-The parallel runs write one file per (model, domain) to avoid the
-concurrent-write clobbering that hit us on 11-05; this script folds them
-back in, keyed by model, keeping every existing row untouched.
-"""
+
+
+
+
+
 from __future__ import annotations
 import json
 from pathlib import Path

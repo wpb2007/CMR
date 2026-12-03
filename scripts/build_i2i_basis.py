@@ -1,19 +1,19 @@
-"""Build a frozen, seeded, data-derived item-item co-occurrence ("i2i")
-content basis for the LCF domains.
 
-The 'content' retrieval strategy indexes the memory bank in a FROZEN
-item-content space.  In the original code the ml-1m / amazon_books /
-yelp18 bases were *random* placeholder projections (no content signal),
-which caps how well selective retrieval can beat the uniform control.
-This derives a real content structure straight from the corpus:
-PPMI-weighted co-occurrence of items within user histories, then a
-deterministic (seeded) spectral embedding to c_dim dims.  Frozen before
-training and identical across strategies/seeds, so the comparison stays
-fair.  Output:  data/<domain>/content_i2i.pt  (+ .json provenance).
 
-Usage:  python -m scripts.build_i2i_basis --domain ml-1m
-         python -m scripts.build_i2i_basis --all
-"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 
 import argparse
@@ -53,7 +53,7 @@ def build_i2i_basis(domain: str, c_dim: int = 128,
     print(f"[i2i:{domain}] {len(seqs)} users, raw items={n_raw}, "
           f"vocab(after +1 shift)={vocab}", flush=True)
 
-    # ---- windowed PPMI co-occurrence (sparse, symmetric) --------------
+
     cnt: Counter = Counter()
     for u in seqs:
         n = len(u)
@@ -75,30 +75,30 @@ def build_i2i_basis(domain: str, c_dim: int = 128,
         data += [c, c]
     A = sparse.coo_matrix((data, (rows, cols)), shape=(n_raw, n_raw)).tocsr()
     A_coo = A.tocoo()
-    # PPMI: log2( N * n_ab / (n_a * n_b) ), negatives clipped to 0
+
     deg = np.array((A > 0).sum(1)).ravel().astype(float)
-    denom = deg[A_coo.row] * deg[A_coo.col] + 1e-9   # O(nnz), no n^2
+    denom = deg[A_coo.row] * deg[A_coo.col] + 1e-9
     pmi = np.log2(A_coo.data * len(seqs) / denom)
     pmi = np.clip(pmi, 0, None)
     P = sparse.coo_matrix((pmi, (A_coo.row, A_coo.col)),
                           shape=(n_raw, n_raw)).tocsr()
     P.eliminate_zeros()
     P = (0.5 * (P + P.T)).tocsr()
-    # PPMI is often very sparse; fall back to (symmetric) co-occurrence
-    # counts when the positive-PMI graph is too thin for a stable SVD.
+
+
     if P.nnz < max(20000, c_dim * 500):
         print(f"[i2i:{domain}] PPMI too sparse ({P.nnz}); "
               f"using co-occurrence counts", flush=True)
         P = (0.5 * (A + A.T)).tocsr()
-    P.data = P.data / (P.data.max() + 1e-9)      # scale to ~1
+    P.data = P.data / (P.data.max() + 1e-9)
     print(f"[i2i:{domain}] basis matrix nnz={P.nnz}", flush=True)
 
-    # ---- deterministic spectral embedding to c_dim --------------------
+
     if n_raw <= 6000:
         M = P.toarray()
         M = M / (np.linalg.norm(M) + 1e-9)
         _, _, Vt = np.linalg.svd(M, full_matrices=False)
-        emb = Vt[:c_dim].T                        # -> (n_raw, c_dim)
+        emb = Vt[:c_dim].T
     else:
         from sklearn.decomposition import TruncatedSVD
         svd = TruncatedSVD(n_components=c_dim, random_state=seed)
@@ -107,7 +107,7 @@ def build_i2i_basis(domain: str, c_dim: int = 128,
 
     emb = np.nan_to_num(emb, nan=0.0, posinf=0.0, neginf=0.0)
     basis = np.zeros((vocab, c_dim), dtype=np.float32)
-    basis[1:] = emb.astype(np.float32)          # shifted ids: s <- raw s-1
+    basis[1:] = emb.astype(np.float32)
     norms = np.linalg.norm(basis, axis=1, keepdims=True).clip(min=1e-8)
     basis = (basis / norms).astype(np.float32)
     basis[0] = 0.0

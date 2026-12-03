@@ -1,21 +1,21 @@
-"""Per-domain sequential-OFAT closure for the 7-row parameter table.
 
-User requirement (11-01, final): within EACH domain independently, once a
-factor's optimum is found it must be used as the base for the remaining
-sweeps, until all 7 factors are finalised.  No cross-domain unification.
- => each domain converges to its own full-optimal combo (REF) and every
-    row's "factor=optimal" cell must read as that same REF.
 
-Factors (in the user's order): epochs, B, g0, T, layers, dropout, gate.
-Because epochs is one of the 7, its per-domain argmax propagates:
-    books: 160ep (0.0331) | yelp: 80ep (0.0190) | news: 160ep (0.0020)
 
-Loss temperature T moves *only* `temperature`; `retriever_tau` is FIXED at
-the tuned base (RT) -- moving both at once is a 2-variable change and was
-the bug in fullopt_gap.py (books REF read 0.0138 vs true 0.0179).
 
-Output: results/focused_internal/closure_<dom>.json (append-safe).
-"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import argparse, json, time
 from pathlib import Path
@@ -27,10 +27,10 @@ from mlmemory.metrics import multi_k_metrics
 from mlmemory.model import MemorySASRec
 from scripts.focused_run import DEV
 
-# ---------------- per-domain full-optimal (presumed) base ----------------
-# An optional results/focused_internal/closure_bases_override.json can
-# override any of these fields (used by the convergence iterator when a
-# factor's argmax drifts to a different value).
+
+
+
+
 BASES = {
     "amazon_books": dict(B=512, R=10, g_init=0.9, T=0.3, RT=0.2,
                          n_layers=2, dropout=0.1, AG=False,
@@ -48,7 +48,7 @@ BASES = {
 
 
 def base_for(dom):
-    """Domain base with optional JSON override (convergence iteration)."""
+
     b = dict(BASES[dom])
     p = Path("results/focused_internal/closure_bases_override.json")
     if p.exists():
@@ -58,12 +58,12 @@ def base_for(dom):
             raise SystemExit(f"override has unknown keys {unknown} for {dom}")
         b.update(ov)
     return b
-# rows: tag -> overrides on that domain's base
+
 ROWS = {
-    # epochs row (keep the base's structural factors)
+
     "E40":  dict(epochs=40,  patience=5),
     "E80":  dict(epochs=80,  patience=10),
-    # structural rows (swept AT the domain's optimal epochs)
+
     "B64":  dict(B=64),
     "B128": dict(B=128),
     "B256": dict(B=256),
@@ -72,7 +72,7 @@ ROWS = {
     "R20":  dict(R=20),
     "R50":  dict(R=50),
     "G05":  dict(g_init=0.0),
-    "G73":  dict(g_init=0.9),
+    "g73":  dict(g_init=0.9),
     "G79":  dict(g_init=1.3),
     "T01":  dict(T=0.1),
     "T02":  dict(T=0.2),

@@ -1,4 +1,4 @@
-"""Full-precision check: SDA (and TALE) vs CMR on all three domains."""
+
 from __future__ import annotations
 import json
 from pathlib import Path

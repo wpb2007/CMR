@@ -1,11 +1,11 @@
-"""Watch old-protocol baseline results; flag any cell where a baseline
-BEATS the CMR reference on its domain (user rule: drop that method)."""
+
+
 import json
 from pathlib import Path
 
 R = Path("results/focused_internal")
 CMR = {(r["dom"]): r for r in json.load(open(R / "cmr_main_ref.json"))}
-# per-domain CMR HR/NDCG/MRR@10 (mind/yelp use the 2-seed mean)
+
 doms = {}
 for d in ("amazon_books", "yelp18", "mind"):
     rows = [r for r in json.load(open(R / "cmr_main_ref.json")) if r["dom"] == d]
@@ -17,7 +17,7 @@ for d in ("amazon_books", "yelp18", "mind"):
         hr, nd, mr = rows[0]["hr@10"], rows[0]["ndcg@10"], rows[0]["mrr@10"]
     doms[d] = (hr, nd, mr)
 
-# which domains does this baseline file cover
+
 def domain_of(fname):
     if "books" in fname: return "amazon_books"
     if "yelp" in fname: return "yelp18"

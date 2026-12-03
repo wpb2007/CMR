@@ -1,10 +1,10 @@
-"""Probe CMR v2 (content-space memory scoring) under the standard init.
 
-Two arms, identical architecture and seed, only the memory term toggled:
-    content : score = (h.e + g*alpha*(m_c.c)) / T
-    none    : score = h.e / T          (memory ablated)
-Books, H geometry (B256/R10/2-layer/d0.1), 160cm 40 epochs, N(0,0.02) init.
-"""
+
+
+
+
+
+
 from __future__ import annotations
 import argparse, json, time
 from pathlib import Path

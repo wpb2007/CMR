@@ -1,12 +1,11 @@
-"""B/C axis supplementary experiments (2026-10-30 TODO: 补 B/C 轴各档).
 
-B axis: memory-bank capacity B in {64, 128, 512}   (R=10, G73 gate_init=0.9, 40ep, s0)
-C axis: context window R in {20, 50}              (B=512, G73, 40ep, s0)
-Domains: amazon_books, yelp18  (content_i2i variant; the paper's real mechanism).
-Mind B/C already exists in 原始数据/results/ablation/mind/ (sim 20ep) -> audit sheet only.
 
-Output: results/focused_internal/axis_<dom>_B.json / axis_<dom>_C.json
-"""
+
+
+
+
+
+
 from __future__ import annotations
 import json, time
 from pathlib import Path
@@ -86,7 +85,7 @@ def main():
         _, _, test, vocab = load_all(cfg, seed=0)
         ci2i = torch.load(Path("data") / dom / "content_i2i.pt",
                            map_location="cpu").to(DEV, dtype=torch.float32)
-        print(f"\n##### AXIS {dom} (G73 gate, 40ep, s0)", flush=True)
+        print(f"\n##### AXIS {dom} (gate logit 0.9, 40ep, s0)", flush=True)
         brows, crows = [], []
         for tag, B, R in [("B64", 64, 10), ("B128", 128, 10),
                           ("B512", 512, 10), ("C20", 512, 20),

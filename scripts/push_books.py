@@ -1,11 +1,11 @@
-"""Push round: lift amazon_books content_i2i toward 0.03+ via internal
-levers.  Reuses the internal-sweep s0 checkpoints where they exist
-(G73/L4/D30/AG, verified against internal_amazon_books.json) and trains
-the new configs: G73L4 s0, G9 s0, G73_80ep s0, T015 s0, G73 s1/s2
-(each: i2i + random + none, same-config paired chain).
 
-Output: results/focused_internal/push_amazon_books.json
-"""
+
+
+
+
+
+
+
 from __future__ import annotations
 import json, time
 from pathlib import Path
@@ -81,8 +81,8 @@ def train_one(tag, variant, g, c, ci2i, train, val, vocab, seed,
 
 
 def load_sweep(tag, variant, c, ci2i, g, seed=0):
-    """Reuse internal-sweep checkpoints (same protocol: GEO[dom] epochs)."""
-    m = make_model(91600, variant, g, ci2i, c)  # vocab fixed below
+
+    m = make_model(91600, variant, g, ci2i, c)
     p = (Path("results/focused_internal/ck") / f"amazon_books_{tag}_s{seed}"
          / f"best_{variant}_s{seed}.pt")
     m.load_state_dict(torch.load(p, map_location=DEV, weights_only=False))
@@ -121,8 +121,8 @@ def main():
           flush=True)
     rows = {}
 
-    # ---- (1) score-only reuse of sweep s0 checkpoints (sanity: should
-    #         reproduce internal_amazon_books.json s0 numbers)
+
+
     for ctag in ["G73", "L4", "D30", "AG"]:
         c = CFG[ctag]
         ms, gates = {}, {}
@@ -142,7 +142,7 @@ def main():
               f"(reuse)", flush=True)
         del ms, arr
 
-    # ---- (2) train new configs
+
     tasks = [
         ("G73L4",  "G73L4",  0, g["epochs"], 5),
         ("G9",     "G9",     0, g["epochs"], 5),

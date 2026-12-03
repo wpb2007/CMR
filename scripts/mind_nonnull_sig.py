@@ -1,15 +1,15 @@
-"""
-Mind-specific honest-reporting test (v2 prompt requirement):
-about half of MIND eval impressions have an EMPTY memory bank, which
-dilutes global paired metrics.  This script recomputes the paired
-t-test / Wilcoxon on the SUBSET of test samples with a non-empty bank
-(bank_mask.sum() > 0) only, so the mechanism's gain on the samples
-where it actually acts is reported separately.
 
-Usage:
-    python -m scripts.mind_nonnull_sig --domain mind --bank_max 512 \
-        --recent_len 10 --ckdir results/opt2
-"""
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import argparse
 import numpy as np

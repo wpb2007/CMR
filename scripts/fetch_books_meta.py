@@ -1,9 +1,9 @@
-"""Stream the Amazon-Reviews-2023 Books metadata and keep ONLY the ASINs
-used by our LCF split (data/amazon_books/item_list.txt).
 
-The full file is several GB; we never store it.  Output:
-data/amazon_books/item_meta.json  {asin: {title, categories, description}}
-"""
+
+
+
+
+
 import json, time, urllib.request
 from pathlib import Path
 

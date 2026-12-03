@@ -1,18 +1,15 @@
-"""Train one row of the NEW main protocol (R=3 short window, standard init).
 
-Protocol decided 2026-11-05 after the diagnostics:
-  * embedding init N(0, 0.02)  (the codebase default N(0,1) cripples every
-    plain-transformer baseline: SASRec 0.0052 -> 0.0422 on books)
-  * context window R=3 (the memory bank only carries incremental signal
-    when the window is short: R=2 +8.4%, R=3 +3.2%, R=5 +1.4%, R=10 -1.2%)
-  * memory model v3 (content-based SELECTION over the bank, scoring in the
-    learned ID space), 160 epochs, patience 10, val-HR@10 early stop
 
-Writes to a collision-free checkpoint dir and an append-safe JSON.
 
-  python -m scripts.train_main_v3 --domain amazon_books --name cmr_i2i \
-      --strategy content --epochs 160
-"""
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import argparse, json, time
 from pathlib import Path

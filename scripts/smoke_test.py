@@ -1,8 +1,8 @@
-"""Smoke test: verify data loading (3 domains), forward/loss for all
-strategies, and the multi-K eval pipeline.  No training.
 
-Run:  python -m scripts.smoke_test
-"""
+
+
+
+
 from __future__ import annotations
 
 import numpy as np
@@ -46,7 +46,7 @@ def check_domain(domain, device):
         assert torch.isfinite(loss), f"{strategy}: non-finite loss {loss}"
         print(f"[{strategy:8s}] loss={loss.item():.4f} ok")
 
-    # eval pipeline on test
+
     model = MemorySASRec(vocab, d_model=64, n_heads=2, n_layers=2,
                          ffn_dim=128, strategy="sim",
                          bank_max=cfg.bank_max, temperature=0.1).to(device)

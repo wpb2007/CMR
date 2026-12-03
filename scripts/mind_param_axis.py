@@ -1,16 +1,16 @@
-"""Mind (news) parameter grid to fill the missing news column of the
-parameter-comparison table.  G73 reference = gate_init=0.9 (g0=0.73),
-2 layers, dropout 0.1, T=0.1, R=10, B=512, 40ep s0; content basis =
-frozen LLM2Vec (data/mind/content.pt).  160ep (P160) already exists in
-p160_mind.json.
 
-Group A: epochs(80) + B(64/128/256) + R(20/50)        -> 6 configs
-Group B: ref40(i2i/random/none) + g0(0.5/0.79) + T(0.2/0.3)
-         + layers(4) + dropout(0.3) + per-item gate    -> 10 configs
 
-Output: results/focused_internal/mind_axis.json (append-safe, one row
-per config; 40ep configs use patience 5, 80ep uses patience 10).
-"""
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import argparse, json, time
 from pathlib import Path
@@ -28,7 +28,7 @@ REF = dict(n_layers=2, dropout=0.1, gate_init=0.9, adaptive_gate=False,
            temperature=GEO["temperature"])
 
 CONFIGS = {
-    # group A
+
     "ep80":  dict(n_layers=2, dropout=0.1, gate_init=0.9, adaptive_gate=False,
                   epochs=80, patience=10, bank_max=512, recent_len=10,
                   temperature=0.1, variant="content_i2i"),
@@ -47,7 +47,7 @@ CONFIGS = {
     "R50":   dict(n_layers=2, dropout=0.1, gate_init=0.9, adaptive_gate=False,
                   epochs=40, patience=5, bank_max=512, recent_len=50,
                   temperature=0.1, variant="content_i2i"),
-    # group B
+
     "ref40_i2i":   dict(n_layers=2, dropout=0.1, gate_init=0.9,
                         adaptive_gate=False, epochs=40, patience=5,
                         bank_max=512, recent_len=10, temperature=0.1,

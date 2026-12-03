@@ -1,23 +1,23 @@
-"""Full-optimal-base re-scan for table 2 (advisor controlled-variable rule, final).
 
-Every structural-factor row of the parameter table must sit on the SAME base:
-'ALL other factors at their per-domain optimal, this row's factor swept'.
-Each row's optimal-tier cell must equal the single shared REF.
 
-Books  (40ep s0, base = B512 R10 g0=0.73 T0.3 2-layer d0.1 scalar-gate i2i):
-  REF = 0.0179 (reused from ablation_amazon_books.json T0.3 — that row was
-  already on the full-optimal base; only re-verify once here)
-  re-scan on T0.3 base: B{64,128,256}, R{20,50}, g0{0.5,0.79}, L4, D30, AG
-Yelp   (40ep s0, base pending: B128 + g0 in {0.5,0.79} + R10 T0.2 2-layer d0.1
-  scalar-gate i2i):
-  phase 1: train B128+g0.5 and B128+g0.79 -> winner = REF base (ties: prefer
-  g0.79, consistent with the G73 headline narrative)
-  phase 2: re-scan B{64,256,512}, R{20,50}, remaining g0, T{0.1,0.3}, L4,
-  D30, AG on the winner base; also re-run REF verify cell.
 
-gate_init mapping: g0~0.5 -> 0.0 ; g0~0.73 -> 0.9 ; g0~0.79 -> 1.3
-Output: results/focused_internal/fullopt_gap_<dom>.json (append-safe).
-"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import argparse, json, time
 from pathlib import Path
@@ -30,18 +30,18 @@ from mlmemory.model import MemorySASRec
 from scripts.focused_run import DEV
 
 COMMON = dict(n_layers=2, dropout=0.1, R=10, B=512, g_init=0.9, T=0.2,
-              RT=0.2,  # retriever tau FIXED at the tuned base (only loss T moves)
+              RT=0.2,
               AG=False, epochs=40, patience=5, lr=0.0005, bs=1024)
 
-BOOKS_ROWS = {  # on T0.3 base (others at optimal), T row reused from ablation
+BOOKS_ROWS = {
     "REF_vfy":  dict(B=512, R=10, g_init=0.9, T=0.3),
     "B64":      dict(B=64,  R=10, g_init=0.9, T=0.3),
     "B128":     dict(B=128, R=10, g_init=0.9, T=0.3),
     "B256":     dict(B=256, R=10, g_init=0.9, T=0.3),
     "R20":      dict(B=512, R=20, g_init=0.9, T=0.3),
     "R50":      dict(B=512, R=50, g_init=0.9, T=0.3),
-    "G05":      dict(B=512, R=10, g_init=0.0, T=0.3),   # g0~0.5
-    "G79":      dict(B=512, R=10, g_init=1.3, T=0.3),   # g0~0.79
+    "G05":      dict(B=512, R=10, g_init=0.0, T=0.3),
+    "G79":      dict(B=512, R=10, g_init=1.3, T=0.3),
     "L4":       dict(B=512, R=10, g_init=0.9, T=0.3, n_layers=4),
     "D30":      dict(B=512, R=10, g_init=0.9, T=0.3, dropout=0.3),
     "AG":       dict(B=512, R=10, g_init=0.9, T=0.3, AG=True),
@@ -49,11 +49,11 @@ BOOKS_ROWS = {  # on T0.3 base (others at optimal), T row reused from ablation
     "T02":      dict(B=512, R=10, g_init=0.9, T=0.2),
 }
 
-YELP_P1 = {  # phase-1 REF candidates
+YELP_P1 = {
     "REF_g05": dict(B=128, R=10, g_init=0.0, T=0.2),
     "REF_g079":dict(B=128, R=10, g_init=1.3, T=0.2),
 }
-YELP_P2_TMPL = {  # filled after winner picked
+YELP_P2_TMPL = {
     "REF_vfy":  "same as winner",
     "B64":      dict(B=64,  R=10, g_init="{g}", T=0.2),
     "B256":     dict(B=256, R=10, g_init="{g}", T=0.2),
@@ -113,9 +113,9 @@ def run_one(dom, tag, cfg, ci2i, train, val, test, vocab, seed, cdim_tag):
 
 
 def do_dom(dom, rows, ctag):
-    """train rows in order, append-safe JSON, return {tag: rec}.
-    Data is re-loaded per row at that row's (R, B) so banks/contexts
-    match the swept values exactly (same protocol as axis_* runs)."""
+
+
+
     ci2i = torch.load(Path("data") / dom / "content_i2i.pt",
                       map_location="cpu").to(DEV, dtype=torch.float32)
     outf = Path(f"results/focused_internal/fullopt_gap_{dom}.json")
@@ -159,7 +159,7 @@ def main():
         p1 = do_dom(dom, YELP_P1, "y")
         v05 = p1["REF_g05"]["test_hr10"]
         v079 = p1["REF_g079"]["test_hr10"]
-        # winner: higher wins; tie -> g0.79 (narrative-consistent)
+
         win = "REF_g079" if v079 >= v05 else "REF_g05"
         gmap = {"REF_g079": ("1.3", "0.0", "0.9"),
                 "REF_g05":  ("0.0", "1.3", "0.9")}

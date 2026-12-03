@@ -1,8 +1,8 @@
 #!/bin/bash
-# Parameter grid at the R=2 base (books). Base = R2 / T0.15 / B256 / g0.73 / 2L / d0.1.
-PY=/home/wpb/mem_repro/.venv/bin/python
-L=/data/wpb/Mobi++/原始数据
-cd /data/wpb/Mobi++/代码_优化版 || exit 1
+PY=python
+L=results/focused_internal/logs
+cd "$PWD" || exit 1
+mkdir -p "$L"
 BASE="--T 0.15 --g 0.9 --R 2 --B 256"
 run() { local name=$1; shift; $PY -m scripts.train_main_v3 --name "$name" --strategy content $BASE "$@" > $L/gR2_${name}.log 2>&1; }
 declare -a JOBS=(

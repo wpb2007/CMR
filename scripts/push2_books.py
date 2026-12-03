@@ -1,13 +1,13 @@
-"""P160 protocol: books content_i2i at 0.03+ with a clean, reproducible
-setting (val early-stopping, 2 seeds, per-sample paired tests).
 
-    G73 (gate_init=0.9) + 160 epochs, patience 10 on val HR@10
-      s0 : continue from the existing G73_80ep checkpoints (fast)
-      s1 : train fresh for 160 epochs
 
-Variants per seed: content_i2i / random / none (same-config chain).
-Output: results/focused_internal/push2_amazon_books.json
-"""
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import json, time
 from pathlib import Path
@@ -37,7 +37,7 @@ def build(vocab, variant, g, ci2i):
 
 def continue_train(tag, variant, seed, start_from, g, ci2i, train, val,
                    vocab, extra_epochs, ckdir, rng_offset=0):
-    """Continue from a checkpoint, early-stop on val, keep val-best."""
+
     m = build(vocab, variant, g, ci2i)
     if start_from:
         m.load_state_dict(torch.load(start_from, map_location=DEV,

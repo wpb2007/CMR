@@ -24,6 +24,6 @@ for dom in ['amazon_books', 'yelp18']:
     missing_in_test = [i for i in te_ids if i not in tr_ids]
     print(f"  test users missing from train: {len(missing_in_test)} "
           f"{missing_in_test[:10]}")
-    # check duplicates
+
     dup = len(te_ids) - len(set(te_ids))
     print(f"  dup test user ids: {dup}")

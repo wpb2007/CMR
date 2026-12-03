@@ -1,24 +1,23 @@
-"""Time-windowed item2vec bases: the "item representations drift over
-time" lever (teacher's alternative transfer point).
 
-build_item2vec.py trains one basis over each user's FULL history.  Here
-we instead restrict the skip-gram pairs to one temporal half of each
-user's history:
 
-  --split recent : pairs only from the LAST half of each user sequence
-  --split older  : pairs only from the FIRST half
-  --split full   : identical to build_item2vec (default)
 
-The trained vectors are still frozen, row-normalized, row0=0 and have the
-same (vocab, c_dim) layout, so they drop straight into the content
-retriever in place of content_i2v.pt.
 
-Output: data/<domain>/content_adaptive_<split>.pt (+ .json provenance).
 
-Usage:
-    python -m scripts.build_adaptive_i2v --domain yelp18 --split recent
-    python -m scripts.build_adaptive_i2v --domain yelp18 --split older
-"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 
 import argparse
@@ -50,7 +49,7 @@ def build_adaptive_basis(domain: str, c_dim: int = 128, window: int = 5,
     print(f"[i2v-adaptive:{domain}/{split}] {len(seqs)} users, "
           f"raw items={n_raw}, vocab(after +1 shift)={vocab}", flush=True)
 
-    # same memory-safe pair build as build_item2vec
+
     centers: list[int] = []
     context: list[int] = []
     rng0 = np.random.default_rng(seed)

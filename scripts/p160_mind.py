@@ -1,11 +1,11 @@
-"""P160 for MIND (news): G73 (gate_init=0.9) + 160ep val-early-stop (patience 10).
-Mind geometry from the E-axis protocol: lr=1e-3, T=0.1, bs=256, R=10 B=512.
-Variants: content_i2i (frozen LLM2Vec basis data/mind/content.pt) / random / none,
-seeds s0/s1, fresh from scratch, per-sample paired tests on the 10000-impression
-test set (nonnull-subset analysis is the reporting protocol, 68.2% nonnull).
 
-Output: results/focused_internal/p160_mind.json
-"""
+
+
+
+
+
+
+
 from __future__ import annotations
 import json, time
 from pathlib import Path

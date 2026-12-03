@@ -1,20 +1,20 @@
-"""Train one MemorySASRec variant; report HR/NDCG at several K on val+test.
 
-Usage:
-    python -m scripts.train --domain amazon_books --strategy sim \
-        --bank_max 256 --recent_len 20 --epochs 30 --batch_size 512 \
-        --lr 0.002 --temperature 0.1 --seed 0 \
-        --out results/main/amazon_books/sim_b256_r20_s0.json
 
-Ablation flags:
-    --no_mem_proj    drop the learned memory projection
-    --fixed_temp     freeze the similarity/content retriever temperature
-    --content <path> provide a (vocab, c_dim) tensor of frozen content
-                     vectors; required for --strategy content
 
-Checkpoint selection: best val HR@10.  Early stop after 5 unimproved
-epochs (floor: only after epoch >= 8).
-"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 
 import argparse

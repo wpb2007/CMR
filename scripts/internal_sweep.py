@@ -1,33 +1,31 @@
-"""Internal-parameter sweep + time-drift experiment (teacher's 2026-10-29 brief).
 
-Two experiments, both change only MODEL-INTERNAL parameters (no data /
-geometry changes):
 
-(A) internal sweep -- same tuned geometry as focused_run, 5 model-internal
-configurations, 4 variants (none / random / content_i2i / content_rand):
 
-  base   : n_layers=2, dropout=0.1, gate g0=0.5, scalar gate, tau=T
-  L4     : n_layers=4,            everything else as base
-  D30    : dropout=0.3,          everything else as base
-  G73    : gate_init=0.9 (g0=0.71)
-  AG     : adaptive (per-item) gate g_i = g * sigmoid(proj([h;m]))
 
-books/yelp: 1 seed; ml-1m: 2 seeds (kept only for the honest-null
-check, NOT a paper table).
 
-(B) time-drift transfer -- teacher's alternative cross-domain point
-("item representations drift over time").  Three i2v bases:
-  full   : skip-gram over each user's FULL history (existing content_i2v)
-  older  : skip-gram over the FIRST half of each user's history
-  recent : skip-gram over the LAST half
-Trains a content model on the 'older' basis and evaluates on the full LCF
-test set (no retraining, no leakage: the basis is built from training-
-only data before the LCF split), plus a basis-swap evaluation of the
-'i2v(full)' model.  Small drop -> keep the drift point; large drop ->
-the paper falls back to the i2i/i2v-as-two-transfer-modes framing.
 
-Outputs: results/focused_internal/{internal_<dom>.json, drift_<dom>.json}
-"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import argparse, json, time
 from pathlib import Path
@@ -41,7 +39,7 @@ from mlmemory.model import MemorySASRec
 from mlmemory.content import random_content_basis
 from scripts.focused_run import GEO, DEV
 
-# ---------------- shared pieces (same protocol as focused_run) -------
+
 
 VARIANTS = ["none", "random", "content_i2i", "content_rand"]
 STRAT = {"none": "none", "random": "random",
@@ -54,7 +52,7 @@ CONFIGS = {
                  adaptive_gate=False, tau_scale=1.0),
     "D30":  dict(n_layers=2, dropout=0.3, gate_init=0.0,
                  adaptive_gate=False, tau_scale=1.0),
-    "G73":  dict(n_layers=2, dropout=0.1, gate_init=0.9,
+    "g73":  dict(n_layers=2, dropout=0.1, gate_init=0.9,
                  adaptive_gate=False, tau_scale=1.0),
     "AG":   dict(n_layers=2, dropout=0.1, gate_init=0.0,
                  adaptive_gate=True, tau_scale=1.0),
@@ -136,7 +134,7 @@ def load_bases(dom, vocab):
     return ci2i, crand
 
 
-# ---------------- (A) internal sweep ----------------------------------
+
 
 def run_internal(domains, seeds, configs):
     out = Path("results/focused_internal")
@@ -193,13 +191,13 @@ def run_internal(domains, seeds, configs):
     return report
 
 
-# ---------------- (B) time-drift experiment --------------------------
+
 
 def run_drift(domains, seed=0):
-    """Train content on i2v bases {full, older}; evaluate on the full LCF
-    test set.  Also basis-swap the full-basis model to the 'recent'
-    basis and re-evaluate (no retrain).  Small degradation => the
-    'item representations drift over time' transfer point survives."""
+
+
+
+
     out = Path("results/focused_internal")
     out.mkdir(parents=True, exist_ok=True)
     rep = {"seed": seed, "domains": {}}
@@ -226,8 +224,8 @@ def run_drift(domains, seed=0):
                   f"{tuple(bases[name].shape)}", flush=True)
         rep["domains"][dom] = {}
         dom_out = {"bases": sorted(bases)}
-        # 1) train with the OLDER-half basis (representations learned from
-        #    the first half of each user's history)
+
+
         torch.manual_seed(seed)
         np.random.seed(seed)
         m_old = MemorySASRec(
@@ -271,8 +269,8 @@ def run_drift(domains, seed=0):
         dom_out["train_older_eval_full"] = {
             "hr10": float(hr10_arr(m_old, test).mean()), "gate": gate,
             "best_ep": best_ep}
-        # 2) train with FULL i2v (basis swappable to 'recent' post-hoc),
-        #    then re-evaluate with the frozen table swapped
+
+
         m_full = MemorySASRec(
             vocab, d_model=128, n_heads=2, n_layers=c_base["n_layers"],
             ffn_dim=256, dropout=c_base["dropout"], strategy="content",
@@ -339,7 +337,7 @@ def main():
     ap.add_argument("--part", default="all", choices=["internal", "drift", "all"])
     ap.add_argument("--internal-domains", default="amazon_books,yelp18,ml-1m")
     ap.add_argument("--drift-domains", default="yelp18,ml-1m")
-    ap.add_argument("--configs", default="base,L4,D30,G73,AG")
+    ap.add_argument("--configs", default="base,L4,D30,g73,AG")
     args = ap.parse_args()
     if args.part in ("internal", "all"):
         run_internal(args.internal_domains.split(","), [0],

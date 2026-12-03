@@ -1,15 +1,15 @@
-"""Does the memory bank carry incremental signal when the context window
-is SHORT?  (Route B diagnostic.)
 
-For R in {2,3,5,10}: build the transition prior from train, then score
-val with
-    s = norm(context-prior) + lam * norm(bank-prior)
-and sweep lam.  If the bank term helps at small R (and stops helping at
-R=10), the "short window + memory bank" narrative is empirically real and
-the main protocol should move to that R.
 
-Books and yelp; train-derived co-occurrence only (no labels of val/test).
-"""
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import argparse
 import numpy as np

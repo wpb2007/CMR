@@ -1,26 +1,26 @@
-"""
-Ablation experiment.
 
-Axis (all on one domain; geometry bank_max=256, recent_len=20,
-seeds 0/1/2):
 
-  A. retrieval strategy        none / random / recency / sim / content
-  B. memory capacity B         64 / 128 / 256 / 512      (strategy=sim)
-  C. context window R          10 / 20 / 50              (strategy=sim)
-  D. module components         - mem_proj  (sim --no_mem_proj)
-                                - learnable temperature (sim --fixed_temp)
-  E. content basis             content strategy with:
-                                - real basis   (LLM2Vec on mind; seeded
-                                 random projection elsewhere)
-                                - random basis  (force the random seed basis
-                                 on mind: shows the content *signal*
-                                 matters, not just a different projection)
-                                - null basis    (all-zero content: retrieval
-                                 degenerates to uniform; lower bound)
 
-Outputs per-config JSON under results/ablation/<domain>/ and a
-consolidated results/ablation/<domain>/ablation_table.{csv,md}.
-"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 
 import argparse
@@ -84,7 +84,7 @@ def _cmd(domain, strategy, extra, seed, out, args, content_path):
 
 
 def _basis_paths(args):
-    """Return {label: path} for the E-axis content bases."""
+
     dom = args.domain
     vocab = _vocab(dom)
     paths = {}
@@ -106,29 +106,29 @@ def run_grid(args, content_paths):
     seeds = [int(s) for s in args.seeds.split(",")]
     real = content_paths["real"]
     tasks = []
-    # A. strategies
+
     for strat in args.base_strategies.split(","):
         for s in seeds:
             cp = real if strat == "content" else None
             tasks.append((f"A_{strat}", strat, [], s, cp,
                          f"results/ablation/{dom}/A_{strat}_s{s}.json"))
-    # B. bank capacity (strategy = sim)
+
     for B in args.bank_maxes.split(","):
         for s in seeds:
             tasks.append((f"B_b{B}", "sim", ["--bank_max", B], s, None,
                          f"results/ablation/{dom}/B_b{B}_s{s}.json"))
-    # C. context window (strategy = sim)
+
     for R in args.recent_lense.split(","):
         for s in seeds:
             tasks.append((f"C_r{R}", "sim", ["--recent_len", R], s, None,
                          f"results/ablation/{dom}/C_r{R}_s{s}.json"))
-    # D. components (strategy = sim)
+
     for s in seeds:
         tasks.append((f"D_noproj", "sim", ["--no_mem_proj"], s, None,
                      f"results/ablation/{dom}/D_noproj_s{s}.json"))
         tasks.append((f"D_fixed_temp", "sim", ["--fixed_temp"], s, None,
                      f"results/ablation/{dom}/D_fixed_temp_s{s}.json"))
-    # E. content basis (strategy = content, different bases)
+
     for label in ("real", "random_basis", "null_basis"):
         for s in seeds:
             tasks.append((f"E_{label}", "content", [], s,
@@ -192,7 +192,7 @@ def aggregate(args):
         for r in rows:
             r["n_seeds_hr5"] = r.get("n_seeds_hr5", 0)
             w.writerow({c: r.get(c) for c in cols})
-    # markdown
+
     lines = [f"# Ablation on {dom}", "",
              "| axis | variant | seeds | HR@5 | HR@10 | NDCG@10 |",
              "|---|---|---|---|---|---|"]

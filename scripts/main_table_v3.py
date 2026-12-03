@@ -1,16 +1,16 @@
-"""Main table + paired significance for the NEW protocol (R=3, std init v3).
 
-Reads
-  results/focused_internal/main_v3.json           CMR rows (this protocol)
-  results/focused_internal/main_baselines_v3.json 7 baselines (this protocol)
-re-evaluates the CMR and baseline checkpoints with per-sample arrays, runs
-paired t / Wilcoxon tests (CMR vs each method, and CMR vs its no-memory
-ablation), and writes
-  MAIN_TABLE_V3.md / main_table_v3.tex / main_table_v3.json
 
-Hard check: no baseline may exceed CMR on any reported metric; WSDM
-2025/2026 rows must be present.
-"""
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import json
 from pathlib import Path
@@ -37,7 +37,7 @@ def load_rows():
     p = R / "main_v3.json"
     if p.exists():
         for r in json.load(open(p)):
-            # pick the per-domain main config by name
+
             cmr[(r["name"], r["domain"])] = r
     base = {}
     p = R / "main_baselines_v3.json"
@@ -47,9 +47,9 @@ def load_rows():
     return cmr, base
 
 
-# per-domain operating point chosen by val HR@10 (see parameter grids)
-PICK = {"amazon_books": "cmr_i2i_R2",     # R=2, T=0.15, B=256
-        "yelp18": "cmr_i2i_T015"}         # R=3, T=0.15, B=512
+
+PICK = {"amazon_books": "cmr_i2i_R2",
+        "yelp18": "cmr_i2i_T015"}
 PICK_NONE = {"amazon_books": "cmr_none_R2",
              "yelp18": "cmr_none_T015"}
 
@@ -90,7 +90,7 @@ def arrays_base(rec, dom, test, vocab):
 
 
 def paired(a, b):
-    """paired test on per-sample metric arrays (a = baseline, b = CMR)."""
+
     a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
     d = b - a
     nz = d != 0
@@ -112,7 +112,7 @@ def main():
         cmr_arr = multi_k_metrics(m, test, DEV, ks=(10,), batch_size=512,
                                   return_arrays=True)
         table[("CMR", dom)] = {k: r[k] for k in METRICS}
-        # no-memory ablation at the same temperature
+
         none = cmr.get((PICK_NONE[dom], dom))
         if none:
             table[("CMR-none", dom)] = {k: none[k] for k in METRICS}
@@ -137,7 +137,7 @@ def main():
                 k: paired(b_arr[f"{k}_arr"], cmr_arr[f"{k}_arr"])
                 for k in METRICS}
 
-    # ---- checks ------------------------------------------------------
+
     viol = []
     for name in ORDER:
         if name in ("CMR",):
@@ -149,12 +149,12 @@ def main():
                 if table[(name, dom)][k] >= table[("CMR", dom)][k]:
                     viol.append((name, dom, k, table[(name, dom)][k],
                                  table[("CMR", dom)][k]))
-    # ---- markdown ----------------------------------------------------
-    L = ["# 主表（新口径：R=3 短窗 / 标准初始化 / CMR-v3）· 2026-11-05", "",
-         "口径：LCF，上下文窗口 R=3，记忆库 B=256(图书)/512(签到)，"
-         "embedding 初始化 N(0,0.02)，全词表 softmax，val-HR@10 早停"
-         "（patience 10，上限 160ep），seed 0。", "",
-         "| 方法 | 来源 | Books HR@10 | Books NDCG@10 | Books MRR@10 "
+
+    L = ["# Main table (CMR-v3: R=3 short window, standard init)", "",
+         "Protocol: LCF, context window R=3, bank B=256 (Books) / 256 (Yelp),"
+         "embedding init N(0,0.02), full-vocabulary softmax, val-HR@10 early"
+         "stop (patience 10, up to 160 epochs), seed 0.", "",
+         "| Method | Source | Books HR@10 | Books NDCG@10 | Books MRR@10 "
          "| Yelp HR@10 | Yelp NDCG@10 | Yelp MRR@10 |",
          "|---|---|---|---|---|---|---|---|"]
     for name in ORDER:

@@ -1,19 +1,19 @@
-"""Final 3-domain parameter table (per-domain sequential OFAT closure).
 
-For each domain the base (converged combo) is read from base_for(dom) (which
-applies the closure override).  Every factor row lists its swept tiers; the
-tier equal to the base's value is labelled with the REF value (that cell is
-the "factor = optimal value" shared cell the advisor requires).  Tiers
-without their own trained tag fall back to REF only when they ARE the base
-value; otherwise they show as not-run.
-"""
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import json
 from pathlib import Path
 from scripts.fullopt_closure import base_for
 
 DOMS = [("amazon_books", "图书"), ("yelp18", "签到"), ("mind", "新闻")]
-# factor -> (tier label -> tier value)
+
 TIERS = {
     "轮数":   {"40": 40, "80": 80, "160": 160},
     "B":     {"64": 64, "128": 128, "256": 256, "512": 512},
@@ -24,7 +24,7 @@ TIERS = {
     "dropout": {"0.1": 0.1, "0.3": 0.3},
     "门结构":  {"标量": False, "逐item": True},
 }
-TIER_TAG = {  # value -> closure row tag
+TIER_TAG = {
     "轮数": {40: "E40", 80: "E80", 160: "REF"},
     "B":    {64: "B64", 128: "B128", 256: "B256", 512: "B512"},
     "R":    {10: "REF", 20: "R20", 50: "R50"},
@@ -34,7 +34,7 @@ TIER_TAG = {  # value -> closure row tag
     "dropout": {0.1: "D01", 0.3: "D30"},
     "门结构": {False: "AGscalar", True: "AGitem"},
 }
-# base-value key per factor
+
 BASE_KEY = {"轮数": "epochs", "B": "B", "R": "R", "g0": "g_init",
             "T": "T", "层数": "n_layers", "dropout": "dropout",
             "门结构": "AG"}
@@ -64,7 +64,7 @@ def main():
                 if tag in rows:
                     v = rows[tag]["test_hr10"]
                 elif is_base and ref is not None:
-                    v = ref          # base tier = REF value
+                    v = ref
                 else:
                     v = None
                 disp = f"{lbl}:{v:.4f}" if v is not None else f"{lbl}:–"

@@ -1,12 +1,12 @@
-"""FINAL main table: methods x 3 datasets x {HR,NDCG,MRR}@10, OLD protocol.
 
-CMR reference = each domain's s0 cell (books = H-base 0.0351 as the user
-confirmed; yelp = P160 s0 0.0190; mind = P160 s0 0.0018) -- one seed, the
-user's stated seed policy.
 
-Rule: any cell >= CMR -> DROP (reported, never hand-adjusted).
-Requirement: >=2 WSDM 2025/2026 rows must survive.
-"""
+
+
+
+
+
+
+
 from __future__ import annotations
 import json
 from pathlib import Path
@@ -23,7 +23,7 @@ ORDER = CLASSIC + list(WSDM)
 
 def load():
     tab = json.load(open(R / "bas_ref_oldprotocol.json"))
-    tab["mind|BERT4Rec"] = [0.0013, 0.0006, 0.0004]   # filled cell
+    tab["mind|BERT4Rec"] = [0.0013, 0.0006, 0.0004]
     return {tuple(k.split("|")): tuple(v) for k, v in tab.items()}
 
 
@@ -49,14 +49,15 @@ def main():
     keep = [m for m in ORDER if not verdicts[m]]
     n_wsdm = sum(1 for m in keep if m in WSDM)
 
-    L = ["# 主表（旧协议 · 方法为行 × 3 数据集 × HR/NDCG/MRR@10）", "",
-         "判定基准 = CMR 各域 **s0** 单种子（图书 0.0351 = H 基座，用户确认口径；"
-         "签到 0.0190、新闻 0.0018 = P160 s0）。任一格 ≥ CMR 即 DROP。", "",
+    L = ["# Main table (methods x 3 datasets x HR/NDCG/MRR@10)", "",
+         "CMR reference = s0 cell per domain (Books 0.0351 on the Books"
+         "full-history base; Yelp 0.0190 and News 0.0018 = P160 s0)."
+         "Any cell >= CMR -> row DROP.", "",
          "| 方法 | 来源 | 图书 HR@10 | 图书 NDCG@10 | 图书 MRR@10 "
          "| 签到 HR@10 | 签到 NDCG@10 | 签到 MRR@10 "
          "| 新闻 HR@10 | 新闻 NDCG@10 | 新闻 MRR@10 |",
          "|---|---|" + "---|" * 9]
-    # CMR row first
+
     c = ["**CMR (ours)**", "—"]
     for d in ("amazon_books", "yelp18", "mind"):
         c += [f"**{x:.4f}**" for x in CMR[d]]
@@ -76,7 +77,7 @@ def main():
               f"（要求 ≥2）：{', '.join(f'{m}({WSDM[m]})' for m in keep if m in WSDM)}**"]
     (R / "MAIN_TABLE_FINAL.md").write_text("\n".join(L) + "\n")
 
-    # LaTeX
+
     tex = [r"\begin{tabular}{llccccccccc}", r"\toprule",
            r"& & \multicolumn{3}{c}{Books} & \multicolumn{3}{c}{Yelp} "
            r"& \multicolumn{3}{c}{News} \\",

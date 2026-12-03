@@ -1,17 +1,17 @@
-"""Convergence check for the per-domain sequential-OFAT closure.
 
-For each domain, group the closure rows into the 7 factors and verify that
-each factor's argmax equals the value currently sitting in that domain's
-base (== REF).  Prints a per-factor PASS/DRIFT table and a verdict line.
 
-Usage: python -m scripts.closure_check [--domain X]
-"""
+
+
+
+
+
+
 from __future__ import annotations
 import argparse, json
 from pathlib import Path
 from scripts.fullopt_closure import BASES, base_for
 
-# factor -> (row tags in the sweep, key in cfg, base-value formatting fn)
+
 FACTORS = {
     "epochs":   (["E40", "E80", "REF"], "epochs"),
     "B":        (["B64", "B128", "B256", "B512", "REF"], "B"),
@@ -22,7 +22,7 @@ FACTORS = {
     "dropout":  (["D01", "D30", "REF"], "dropout"),
     "gate":     (["AGscalar", "AGitem", "REF"], "AG"),
 }
-# tier value encoded by each non-REF tag (so REF can stand in for the base tier)
+
 TIER = {"E40": 40, "E80": 80,
         "B64": 64, "B128": 128, "B256": 256, "B512": 512,
         "R20": 20, "R50": 50,
@@ -61,7 +61,7 @@ def main():
         drift = []
         incomplete = []
         for fac, (tags, key) in FACTORS.items():
-            # REF stands in for the base tier when that tier's own tag is absent
+
             present = []
             for t in tags:
                 if t in rows:

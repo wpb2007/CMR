@@ -1,9 +1,8 @@
 #!/bin/bash
-# Main-table baseline driver: books first, then yelp, 3 parallel chunks.
-# Append-safe output JSON, per-chunk logs, retries a chunk that dies.
-PY=/home/wpb/mem_repro/.venv/bin/python
-L=/data/wpb/Mobi++/原始数据
-cd /data/wpb/Mobi++/代码_优化版 || exit 1
+PY=python
+L=results/focused_internal/logs
+cd "$PWD" || exit 1
+mkdir -p "$L"
 MODELS="SASRec,GRU4Rec,BERT4Rec,STAMP,CaSAR,FAME,SimDiffRec"
 echo "[BASE] start $(date)" >> $L/run_baselines.log
 
@@ -20,7 +19,6 @@ run_domain() {
       pids="$pids $!"
     done
     wait $pids
-    # verify all 7 rows present for this domain
     local missing=$($PY - <<PYEOF
 import json,os
 done=set()
@@ -34,7 +32,6 @@ PYEOF
 )
     echo "[BASE] $dom attempt $attempt missing='$missing' $(date)" >> $L/run_baselines.log
     [ -z "$missing" ] && { echo "[BASE] $dom all done $(date)" >> $L/run_baselines.log; return 0; }
-    # split the missing rows into the same 3 chunks and retry
     IFS=',' read -ra MISS <<< "$missing"
     chunks=()
     for k in 0 1 2; do

@@ -1,22 +1,22 @@
-"""NEW_OPT combo re-run (advisor point 3/4): baselines + module ablations
-must sit on the TRUE optimal hyperparameter combo (per-factor optima from
-the OFAT pass), 3 seeds, P160 geometry for the headline + 40ep for ablation.
 
-NEW_OPT (locked from OFAT per-factor optima):
-  BOOKS : gate_init=1.3 (g0=0.79), 4 layers, T=0.2, B=512, R=10, d=0.1,
-          scalar gate, i2i basis
-  YELP  : gate_init=0.9 (g0=0.73), 4 layers, T=0.3, B=512, R=10, d=0.1,
-          scalar gate, i2i basis
 
-On NEW_OPT, per domain:
-  P160 (160ep patience10, 3 seeds): i2i / random / none  -> main chain
-  40ep (patience5, 3 seeds): full(i2i) + ablations
-      mm1 (gate pinned 1.0) / gate_f05 (gate frozen 0.5) /
-      no_proj (drop mem proj) / fix_tau (freeze tau) / crand (random basis)
-  Iron rule check: every ablation must be < full.
 
-Output: results/focused_internal/newopt_<dom>.json
-"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import argparse, json, time
 from pathlib import Path
@@ -42,7 +42,7 @@ NEWOPT = {
 }
 STRAT = {"content_i2i": "content", "random": "random", "none": "none"}
 P160_VARIANTS = ["content_i2i", "random", "none"]
-ABL = {  # tag -> kwargs overrides on NEW_OPT full model
+ABL = {
     "full":       dict(gate_frozen=False, use_mem_proj=True,
                        fixed_temp=False, crand=False),
     "mm1":        dict(gate_frozen=True,  gate_init=10.0, use_mem_proj=True,
@@ -137,7 +137,7 @@ def main():
     out = Path(f"results/focused_internal/newopt_{dom}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
 
-    # load data at the P160 geometry (R=10 B=512)
+
     cfg = DataConfig(domain=dom, recent_len=base["recent_len"],
                      bank_max=base["bank_max"])
     train, val, test, vocab = load_all(cfg, seed=0)
@@ -149,9 +149,9 @@ def main():
           f" seeds={seeds}", flush=True)
     rows = {}
     t0 = time.time()
-    # ---- P160 headline chain (i2i/random/none), 3 seeds ----
+
     p160 = {}
-    p160_arr = {}   # per-sample arrays for the paired chain
+    p160_arr = {}
     for v in P160_VARIANTS:
         p160[v] = {}
         p160_arr[v] = {}
@@ -167,7 +167,7 @@ def main():
                   f"(val ep {bep}, {time.time()-t0:.0f}s)", flush=True)
             del m, arr
     rows["P160"] = p160
-    # paired chain on P160 (same test set, per seed)
+
     chain = {}
     for s in seeds:
         chain[str(s)] = {
@@ -179,7 +179,7 @@ def main():
                                      p160_arr["random"][s]),
         }
     rows["paired_P160"] = chain
-    # ---- 40ep ablation grid, 3 seeds ----
+
     ab = {}
     for tag, a in ABL.items():
         ab[tag] = {}
@@ -194,7 +194,7 @@ def main():
                   f"({time.time()-t0:.0f}s)", flush=True)
             del m, arr
     rows["ablation40"] = ab
-    # ---- paired chain on P160 (per seed, same test) ----
+
     chain = {}
     for s in seeds:
         chain[str(s)] = {
@@ -205,13 +205,13 @@ def main():
             "random_vs_none": paired(p160_arr["none"][s],
                                      p160_arr["random"][s]),
         }
-    # ablation iron-rule check (40ep grid)
+
     out.write_text(json.dumps(rows, indent=2, default=float))
     full = [ab["full"][s]["hr10"] for s in seeds]
     print(f"\n  NEWOPT {dom} ablation40 (3-seed mean): full={np.mean(full):.4f}; "
           + "  ".join(f"{k}={np.mean([ab[k][s]['hr10'] for s in seeds]):.4f}"
                       for k in ABL if k != "full"))
-    # P160 chain
+
     print(f"  NEWOPT {dom} P160 chain: " + "  ".join(
         f"{v}={np.mean([p160[v][s]['hr10'] for s in seeds]):.4f}"
         for v in P160_VARIANTS))

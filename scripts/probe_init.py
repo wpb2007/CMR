@@ -1,9 +1,9 @@
-"""Diagnostic: is the plain-transformer baseline handicapped by the
-N(0,1) embedding init inherited from the CMR codebase?
 
-Trains SASRec twice on books for a few epochs (0.02 init vs default) and
-prints val HR@10.  Read-only diagnostic; the real protocol is unchanged.
-"""
+
+
+
+
+
 from __future__ import annotations
 import argparse, time
 import numpy as np

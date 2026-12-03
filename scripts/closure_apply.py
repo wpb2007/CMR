@@ -1,15 +1,15 @@
-"""Write closure_bases_override.json from a domain's latest closure argmaxes.
 
-For each of the 8 factor groups, pick the row with the highest test_hr10
-and use its value as that factor's new base value.  Only changed keys are
-written; unknown keys are rejected by fullopt_closure.base_for().
-"""
+
+
+
+
+
 from __future__ import annotations
 import argparse, json
 from pathlib import Path
 from scripts.fullopt_closure import base_for
 
-# factor -> list of (tag, value)
+
 GROUPS = {
     "epochs":  [("E40", 40), ("E80", 80)],
     "B":       [("B64", 64), ("B128", 128), ("B256", 256), ("B512", 512)],
@@ -55,7 +55,7 @@ def main():
                   f"({rows[best_t]['test_hr10']:.4f}) -> {best_v}   "
                   f"base={cur}   OK")
             continue
-        # challenger wins: is it beyond the single-seed noise floor?
+
         ref_v = rows["REF"]["test_hr10"] if "REF" in rows else float("-inf")
         gap = rows[best_t]["test_hr10"] - ref_v
         if gap <= args.tol:

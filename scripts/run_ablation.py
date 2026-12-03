@@ -1,14 +1,14 @@
-"""Batch runner: train a grid of (strategy x bank_max x recent_len) configs
-and aggregate results into results/summary.csv.
 
-Usage:
-    python -m scripts.run_ablation --strategies sim,none,random --bank_maxes 64,256 \
-        --recent_lense 20 --epochs 30
 
-Each config writes results/<strategy>_b<bank_max>_r<recent_len>.json and a
-checkpoint at results/best_<strategy>.pt (reused across configs of the
-same strategy; rerun train.py individually if you need separate ckpts).
-"""
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 
 import argparse

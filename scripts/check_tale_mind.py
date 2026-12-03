@@ -1,5 +1,5 @@
-"""Full-precision comparison of TALE vs CMR on MIND (the only borderline
-cell): CMR = P160 s0+s1 mean, TALE = fixed implementation, both on test."""
+
+
 from __future__ import annotations
 import json
 from pathlib import Path

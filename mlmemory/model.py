@@ -1,40 +1,40 @@
-"""SASRec-style sequential model with an injected memory token.
 
-Paper-aligned scoring head (paper eq. 3):
 
-    score(i) = ( q . e_i + g_i m . e_i ) / T
 
-where q is the last real position's transformer output, m the aggregated
-memory token, e_i the item embedding, T the loss temperature, and g_i
-the memory gate:
 
-    base model:          g_i = g = sigmoid(theta_g)          (scalar)
-    AG (adaptive gate):  g_i = g * sigmoid(gate_proj([q; m; e_i]))
-                         -- a function of the CANDIDATE item e_i, used
-                         identically in training (over the full
-                         vocabulary) and in inference (over the top-k
-                         pool), so there is no train/eval mismatch.
 
-Memory aggregation (paper eq. 1 / eq. 2):
 
-    sim branch:     m = sum_j w_j e_{b_j}                 (eq. 1)
-    content branch: m = P (sum_j w_j c_{b_j})
-                    where c_{b_j} are FROZEN content keys, w_j is a
-                    softmax over <W_q q, c_{b_j}>/tau_c in CONTENT
-                    space (eq. 2), and P is a single learned c_dim -> d
-                    back-projection so the memory term lives in
-                    item-embedding space.  W_q is the only trainable
-                    retrieval parameter of the content rule.
 
-Empty bank => all weights 0 => m = 0 exactly (retrieval.py), so an
-empty memory bank contributes nothing to the scores.
 
-Ablation flags (all off by default):
-  use_mem_proj=False : m = raw weighted sum, no learned projection
-  fixed_temperature  : drop learnable tau in the similarity retriever
-  content_features   : optional (vocab, c_dim) frozen table of per-item
-                       content vectors; 'content' retrieval uses it
-"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 
 import math
@@ -111,21 +111,21 @@ class TransformerBlock(nn.Module):
 
 
 class MemorySASRec(nn.Module):
-    """Sequential encoder + injected memory token.
 
-    strategy:
-      none      no memory term (mm = 0)
-      random    uniform bank weighting
-      recency   position time-decay weighting
-      sim       query-softmax over learned ID embeddings
-      content   query-softmax over FROZEN content vectors
-                (content_features buffer, projected to model space;
-                 the query is projected the same way)
 
-    Ablation flags:
-      use_mem_proj=False   m = raw weighted sum, no learned projection
-      fixed_temperature    freeze the learnable temperature (sim/content)
-    """
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     def __init__(self, vocab, d_model=128, n_heads=2, n_layers=2, ffn_dim=256,
                  dropout=0.1, strategy="sim", bank_max=256, temperature=0.1,
@@ -146,40 +146,33 @@ class MemorySASRec(nn.Module):
             for _ in range(n_layers)
         ])
         self.norm = nn.LayerNorm(d_model)
-        # Paper-aligned memory aggregation:
-        #   content branch: m = P (sum_j w_j c_{b_j})          (eq. 1/2)
-        #   sim branch:     m = sum_j w_j e_{b_j}              (eq. 1)
-        # mem_proj is the optional "condensation" map that Table 4 of the
-        # paper ablates ("No projection"); it stays a learned d->d map in
-        # the full model (use_mem_proj=True, the default of every script).
+
+
+
+
+
+
         self.mem_proj = nn.Identity() if not use_mem_proj else nn.Linear(d_model, d_model)
-        # OPTIMIZED: learnable gate on the injected memory token.
-        # The original code forced a hard weight mm=1.0 on every memory
-        # strategy, so a noisy retrieved token was *compelled* to carry
-        # full scoring weight -- which actively hurt strong-baseline domains
-        # (ml-1m).  Here, for the retrieval strategies, the injection weight
-        # is a learned scalar gate g = sigmoid(mem_gate) in (0,1); 'none'
-        # stays pinned at 0.  Init logit(0.5)=0 so the gate starts neutral
-        # and each model learns how much retrieved memory to trust.
+
+
+
         self.mem_gate = None
         if strategy != "none":
             self.mem_gate = nn.Parameter(torch.full((1,), float(gate_init)))
             if gate_frozen:
                 self.mem_gate.requires_grad_(False)
-        # ADAPTIVE-I2V: item2vec trained with a time-window cutoff.  The
-        # frozen per-item basis is swapped at eval time (teacher's "item
-        # representations drift over time" point, e.g. GPU prices rise and
-        # mouse prices fall): model.select_i2v_basis(which) swaps in the
-        # basis trained on the OTHER temporal half of the interaction data.
-        # Retrieval is identical; only the frozen content table changes.
-        # adaptive_i2v = {"recent": (vocab,c) tensor, "older": ...}
-        #
-        # ADAPTIVE-GATE (AG): true per-candidate gating (paper-aligned).
-        # g_i = base * sigmoid(gate_proj([h_last; m; e_i])) with base =
-        # sigmoid(mem_gate).  Both training (next_item_loss, over the whole
-        # vocabulary) and inference (topk_scores, over the returned top-k)
-        # use this same rule, so the gate is candidate-dependent in both
-        # paths -- no train/eval mismatch.
+
+
+
+
+
+
+
+
+
+
+
+
         self.adaptive_i2v = None
         if adaptive_i2v:
             self.adaptive_i2v = dict(adaptive_i2v)
@@ -193,14 +186,14 @@ class MemorySASRec(nn.Module):
         if strategy == "content":
             assert content_features is not None, \
                 "strategy 'content' requires content_features (vocab, c_dim)"
-            # Frozen content keys c_{b_j} (paper eq. 2).  Two query maps:
-            #   * q_proj: d -> c_dim, projects the LAST hidden state q into
-            #     the content space so w_j ~ exp(<W_q q, c_{b_j}>)  (paper
-            #     eq. 2).  This is THE only trainable retrieval parameter.
-            #   * content_proj: c_dim -> d (identity when c_dim == d),
-            #     maps the aggregated content vector back to the ID space
-            #     so the memory term m . e_i lives in item-embedding space
-            #     (paper eq. 1 / eq. 3).
+
+
+
+
+
+
+
+
             c_dim = content_features.shape[-1]
             self.register_buffer("content_features", content_features)
             self.content_proj = nn.Linear(c_dim, d_model, bias=False)
@@ -227,7 +220,7 @@ class MemorySASRec(nn.Module):
         self.apply(self._init_weights)
 
     def select_i2v_basis(self, which):
-        """Swap the frozen content table to an alternate temporal basis."""
+
         if not getattr(self, "adaptive_i2v", None):
             return
         self.i2v_key = which
@@ -252,10 +245,10 @@ class MemorySASRec(nn.Module):
 
     def _bank_embedding(self, bank):
         if self.strategy == "content":
-            # FROZEN content keys c_{b_j} (paper eq. 2).  They are NOT
-            # projected into the ID space before aggregation: the bank is
-            # read in content space and the aggregate is mapped back by
-            # content_proj only once, after the weighted sum.
+
+
+
+
             return self.content_features[bank]
         return self.embedding(bank)
 
@@ -264,9 +257,9 @@ class MemorySASRec(nn.Module):
         q = h[:, -1, :]
         bank_emb = self._bank_embedding(bank)
         if self.strategy == "content":
-            # paper eq. 2:  w_j ~ exp(<W_q q, c_{b_j}> / tau_c)
-            # where q here is the LAST hidden state projected into the
-            # content space, and c_{b_j} are the FROZEN keys.
+
+
+
             q_c = self.q_proj(q)
             m_c, w = self.strategy_module(q_c, bank_emb, bank_mask)
             m = self.mem_proj(self.content_proj(m_c))
@@ -277,42 +270,42 @@ class MemorySASRec(nn.Module):
 
     def last_hidden(self, ctx, bank, bank_mask):
         h, m, w = self.forward(ctx, bank, bank_mask)
-        # context is left-padded (real items at the right, see data._pad),
-        # so the last real position is always the final slot
+
+
         return h[:, -1, :], m, w
 
     def _base_gate(self):
-        # global gate g = sigmoid(mem_gate) in (0,1); 0.0 for 'none'
+
         if self.strategy == "none" or self.mem_gate is None:
             return 0.0
         return torch.sigmoid(self.mem_gate)
 
     def _gate(self, h_last, m, cand_emb=None):
-        """Memory injection weight, per CANDIDATE item when AG is on.
 
-        candidate-independent (scalar) for the base model:
-            g_i = base
-        with the adaptive (per-candidate) gate:
-            g_i = base * sigmoid(gate_proj([h_last; m; e_i]))
-        so the gate is a function of the candidate item embedding e_i.
-        cand_emb: (V, d) for the full vocabulary, or (K, d) for a top-k pool.
-        """
+
+
+
+
+
+
+
+
         base = self._base_gate()
         if self.mem_gate_proj is None:
             return base
-        # cand_emb: (V, d) shared for all samples  OR  (B, K, d) per-sample
+
         if cand_emb.dim() == 2:
             B = h_last.shape[0]
             z = torch.cat([h_last[:, None, :].expand(B, cand_emb.size(0), -1),
                            m[:, None, :].expand(B, cand_emb.size(0), -1),
                            cand_emb[None, :, :].expand(B, cand_emb.size(0), -1)],
-                          dim=-1)                # (B, V, 3d)
-        else:  # cand_emb: (B, K, d) per-sample pool
+                          dim=-1)
+        else:
             B = h_last.shape[0]
             K = cand_emb.size(1)
             z = torch.cat([h_last[:, None, :].expand(B, K, -1),
                            m[:, None, :].expand(B, K, -1),
-                           cand_emb], dim=-1)          # (B, K, 3d)
+                           cand_emb], dim=-1)
         return base * torch.sigmoid(self.mem_gate_proj(z)).squeeze(-1)
 
     def next_item_loss(self, ctx, bank, bank_mask, target):
@@ -321,8 +314,8 @@ class MemorySASRec(nn.Module):
                                 device=ctx.device)
         emb = self.embedding(item_ids)
         if self.mem_gate_proj is not None:
-            # per-candidate gate over the FULL vocabulary (paper-aligned):
-            # g_i = base * sigmoid(gate_proj([h; m; e_i])), shape (B, V)
+
+
             mm = self._gate(h_last, m, emb)
             scores = (torch.mm(h_last, emb.t())
                       + mm * torch.mm(m, emb.t())) / self.temperature
@@ -330,8 +323,8 @@ class MemorySASRec(nn.Module):
             mm = self._gate(h_last, m, None)
             scores = (torch.mm(h_last, emb.t()) + mm * torch.mm(m, emb.t())) \
                 / self.temperature
-        # scores column j corresponds to item_ids[j] = j+1, so target
-        # item t sits at column t-1
+
+
         logits = F.log_softmax(scores, dim=-1)
         return -logits.gather(1, (target - 1).view(-1, 1)).squeeze(1).mean()
 
@@ -342,29 +335,29 @@ class MemorySASRec(nn.Module):
                                  device=ctx.device)
         emb = self.embedding(item_ids)
         if self.mem_gate_proj is not None:
-            # Two-pass per-candidate inference:
-            #   pass 1 -- candidate-INDEPENDENT scores (the base gate)
-            #             over the full vocabulary to pick a pool of size
-            #             2k;
-            #   pass 2 -- per-candidate gates on the pool (the exact rule
-            #             g_i used in training, restricted to the pool);
-            #             the final top-k come from this pass.  This keeps
-            #             train/eval consistent: the gate is candidate-
-            #             dependent in both.
+
+
+
+
+
+
+
+
+
             base = self._base_gate()
             s_base = (torch.mm(h_last, emb.t())
                       + base * torch.mm(m, emb.t())) / self.temperature
-            # pass 1: candidate-independent scores -> a 2k pool
-            _, pool_idx = s_base.topk(min(2 * k, emb.size(0)))      # (B, 2k)
-            emb_p = emb[pool_idx]                                   # (B, 2k, d)
-            g_p = self._gate(h_last, m, emb_p)                      # (B, 2k)
+
+            _, pool_idx = s_base.topk(min(2 * k, emb.size(0)))
+            emb_p = emb[pool_idx]
+            g_p = self._gate(h_last, m, emb_p)
             h_part = torch.bmm(h_last[:, None, :],
-                               emb_p.transpose(1, 2)).squeeze(1)     # (B, 2k)
+                               emb_p.transpose(1, 2)).squeeze(1)
             m_part = torch.bmm(m[:, None, :],
-                               emb_p.transpose(1, 2)).squeeze(1)     # (B, 2k)
-            s_pool = (h_part + g_p * m_part) / self.temperature     # (B, 2k)
-            _, idx = s_pool.topk(k, dim=-1)                          # (B, k)
-            chosen = pool_idx.gather(1, idx)                         # rows within emb
+                               emb_p.transpose(1, 2)).squeeze(1)
+            s_pool = (h_part + g_p * m_part) / self.temperature
+            _, idx = s_pool.topk(k, dim=-1)
+            chosen = pool_idx.gather(1, idx)
             return item_ids[chosen], (s_pool.gather(1, idx))
         mm = self._gate(h_last, m, None)
         scores = (torch.mm(h_last, emb.t()) + mm * torch.mm(m, emb.t())) \
@@ -375,6 +368,6 @@ class MemorySASRec(nn.Module):
 
 @torch.no_grad()
 def hit_ndc(model, samples, device, k=10, batch_size=512):
-    """Backward-compat wrapper: single-K HR / NDCG."""
+
     res = multi_k_metrics(model, samples, device, ks=(k,), batch_size=batch_size)
     return res[f"hr@{k}"], res[f"ndcg@{k}"]

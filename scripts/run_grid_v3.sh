@@ -1,9 +1,8 @@
 #!/bin/bash
-# Parameter grid for the NEW protocol (R=3, standard init, v3) -- books.
-# Base = R3 / T0.15 / B256 / g0.73(init 0.9) / 2 layers / d0.1 / content.
-PY=/home/wpb/mem_repro/.venv/bin/python
-L=/data/wpb/Mobi++/原始数据
-cd /data/wpb/Mobi++/代码_优化版 || exit 1
+PY=python
+L=results/focused_internal/logs
+cd "$PWD" || exit 1
+mkdir -p "$L"
 BASE="--T 0.15 --g 0.9 --R 3 --B 256"
 run() {  # name  extra-args
   local name=$1; shift

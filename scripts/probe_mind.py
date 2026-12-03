@@ -1,14 +1,14 @@
-"""Decision probe: is content-selective retrieval identifiable on NEWS (MIND)?
 
-News = MIND-small, content basis = frozen LLM2Vec (data/mind/content.pt),
-the one domain where the real basis is expected to beat a random basis
-(prior: real 0.0019 vs random 0.0010, +90%).  40-ep, standard init, 3 arms:
-  full   content (LLM2Vec) selective retrieval + gate
-  crand  random basis, same selection size (content signal destroyed)
-  none   no memory term
-If full > crand > none, the news domain is iron-rule-clean -> move the
-parameter + ablation experiments there.
-"""
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import argparse, json, time
 from pathlib import Path

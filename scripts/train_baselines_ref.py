@@ -1,16 +1,16 @@
-"""OLD-PROTOCOL baselines for the main table (all 3 datasets).
 
-Frozen protocol (user: "定死旧协议"):
-  * codebase-default embedding init (N(0,1)) -- no init patching
-  * R=10 short window, per-domain geometry:
-      amazon_books: B=512 lr=5e-4 bs=1024 i2i basis
-      yelp18:       B=512 lr=5e-4 bs=1024 i2i basis
-      mind:         B=512 lr=1e-3 bs=256  LLM2Vec basis
-  * 160ep cap, patience 10, val-HR@10 early stop, seed 0
-  * same LCF data / full-vocab softmax / test split as the CMR P160 runs
-Checkpoints: ck/bas_ref_<Model>_<domain>_s0 (new dir, no collision).
-Output: results/focused_internal/bas_ref_<domain>.json (append-safe).
-"""
+
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import argparse, json, time
 from pathlib import Path

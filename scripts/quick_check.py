@@ -1,6 +1,6 @@
-"""Quick 10-epoch directional check: does content_i2i beat content_rand and
-the uniform control early in training?  Run before committing to full 40-ep
-grids."""
+
+
+
 from __future__ import annotations
 import numpy as np, torch, time
 from mlmemory.data import DataConfig, load_all, domain_vocab

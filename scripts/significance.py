@@ -1,21 +1,21 @@
-"""
-Paired significance tests on the LCF test set.
 
-For a given domain, loads two best-checkpoints (strategy X vs strategy Y,
-same seed) and scores the *identical* per-user test samples with both.
-Paired tests (per user):
-    - paired t-test on per-user HR@10 and NDCG@10 differences
-    - Wilcoxon signed-rank test on the same pairs (H0: median diff = 0)
 
-Outputs results/<out_prefix>/significance.csv:
-    domain, seed, metric, baseline, challenger, mean_base, mean_chall,
-    paired_t_stat, paired_t_p, wilcoxon_stat, wilcoxon_p, n, win/lose/tie
 
-Usage:
-    python -m scripts.significance --domain amazon_books \
-        --challengers sim,recency,content,random --baseline none \
-        --seeds 0,1,2 --out results/main
-"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 
 import argparse

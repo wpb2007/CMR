@@ -1,4 +1,4 @@
-"""Probe CMR v3 (selective retrieval, scoring in ID space) at R=3."""
+
 from __future__ import annotations
 import argparse, json, time
 from pathlib import Path

@@ -1,20 +1,20 @@
-"""G73-base re-scan of 层数(n_layers 2/4) and Dropout(0.1/0.3).
 
-The table-3 "层数" and "dropout" rows were historically anchored on the
-gate_init=0.0 (g0=0.5) base (0.0152 books / 0.0131 yelp), while the other
-five factor rows are anchored on the G73 tuned base (0.0170 / 0.0128).
-This runner re-scans those two factors ON the G73 tuned base so the whole
-table shares one baseline.
 
-G73 tuned base (fixed for every row below):
-    i2i content basis, R=10, B=512, gate_init=0.9 (g0~0.73), T=0.2,
-    lr=5e-4, bs=1024, 40ep patience5, seed s0.
-Rows (only ONE factor moves; the other is held at base):
-    G73_ref  : n_layers=2, dropout=0.1      <- baseline, must reproduce 0.0170/0.0128
-    L4_G73   : n_layers=4, dropout=0.1      <- 层数=4 leg (dropout held 0.1)
-    D30_G73  : n_layers=2, dropout=0.3      <- dropout=0.3 leg (layers held 2)
-Output: results/focused_internal/gap_grid_<dom>.json (append-safe).
-"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import argparse, json, time
 from pathlib import Path
@@ -26,7 +26,7 @@ from mlmemory.metrics import multi_k_metrics
 from mlmemory.model import MemorySASRec
 from scripts.focused_run import GEO, DEV
 
-# G73 tuned base, per domain (matches internal_sweep geometry + gate_init=0.9)
+
 G73 = {
     "amazon_books": dict(recent_len=10, bank_max=512, epochs=40, lr=0.0005,
                          temperature=0.2, batch_size=1024, gate_init=0.9),
@@ -34,9 +34,9 @@ G73 = {
                          temperature=0.2, batch_size=1024, gate_init=0.9),
 }
 ROWS = {
-    "G73_ref":  dict(n_layers=2, dropout=0.1),   # baseline
-    "L4_G73":   dict(n_layers=4, dropout=0.1),   # 层数=4, dropout held 0.1
-    "D30_G73":  dict(n_layers=2, dropout=0.3),   # dropout=0.3, layers held 2
+    "base":  dict(n_layers=2, dropout=0.1),
+    "L4":   dict(n_layers=4, dropout=0.1),
+    "D30":  dict(n_layers=2, dropout=0.3),
 }
 OUT = "gap_grid"
 
@@ -89,7 +89,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--domains", default="amazon_books,yelp18")
     ap.add_argument("--seeds", default="0")
-    ap.add_argument("--rows", default="G73_ref,L4_G73,D30_G73")
+    ap.add_argument("--rows", default="base,L4,D30")
     args = ap.parse_args()
     seeds = [int(s) for s in args.seeds.split(",")]
     rows = args.rows.split(",")
@@ -123,7 +123,7 @@ def main():
                 print(f"  [{dom}] {tag:8s} s{s} i2i HR@10={rec['test_hr10']:.4f} "
                       f"(val ep {rec['val_best_ep']}, gate {rec['gate']:.2f}, "
                       f"{time.time()-t0:.0f}s cum)", flush=True)
-        # summary
+
         print(f"  -- {dom} gap-grid on G73 base --")
         for tag in rows:
             for s in seeds:

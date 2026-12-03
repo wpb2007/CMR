@@ -1,26 +1,26 @@
-"""OFAT (one-factor-at-a-time) hyperparameter search on the per-domain
-OPTIMAL base -- the controlled-variable protocol the advisor required.
 
-Design (2026-10-31):
-  BOOKS base (REF): G73 gate_init=0.9 (g0=0.73), 2 layers, dropout 0.1,
-    scalar gate, R=10, B=512, T=0.3, 40ep patience5, lr=5e-4 bs=1024.
-  YELP  base (REF): g0=0.5 (gate_init 0.0), 2 layers, dropout 0.1,
-    scalar gate, R=10, B=128, T=0.2, 40ep patience5, lr=5e-4 bs=1024.
 
-Each ROW below varies ONE factor; every other setting is frozen at the
-base value, so the cell "factor = base value" IS the REF run and the
-row's optimum is directly comparable to a single shared baseline.
-The epochs row uses patience 10 for 80/160ep (P160 protocol).
-Ablations + the three baselines (i2i/random/none) are re-trained on the
-SAME optimal base (advisor point 3: ablation/baseline evidence must sit
-on the optimal config, not on G73-T0.2).
 
-Mind/news: NOT re-trained here -- mind_axis.json already used the mind
-tuned base (lr=1e-3 T=0.1 bs=256) in single-factor form.
 
-Output: results/focused_internal/oft_<dom>.json  (append-safe, one row
-per config, written after each run; consistency check at the end).
-"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import argparse, json, time
 from pathlib import Path
@@ -34,7 +34,7 @@ from mlmemory.model import MemorySASRec
 from mlmemory.content import random_content_basis
 from scripts.focused_run import GEO, DEV
 
-# ---------------- bases (optimal combos from prior sweeps) ----------
+
 BASES = {
     "amazon_books": dict(gate_init=0.9, n_layers=2, dropout=0.1,
                          adaptive_gate=False, recent_len=10, bank_max=512,
@@ -47,56 +47,56 @@ BASES = {
 }
 STRAT = {"content_i2i": "content", "random": "random", "none": "none"}
 
-# single-factor rows (tag, factor, value, overrides).  Tag "REF" is the
-# shared baseline run (all base values).
+
+
 ROWS = [
     ("REF",     None,      None,  {}),
-    # --- epochs row (patience 10 for long runs) ---
+
     ("ep80",    "epochs", "80",  dict(epochs=80, patience=10)),
     ("ep160",   "epochs", "160", dict(epochs=160, patience=10)),
-    # --- bank capacity row ---
+
     ("B64",     "bank_max", "64",   dict(bank_max=64)),
     ("B128",    "bank_max", "128",  dict(bank_max=128)),
     ("B256",    "bank_max", "256",  dict(bank_max=256)),
     ("B512",    "bank_max", "512",  dict(bank_max=512)),
-    # --- context window row ---
+
     ("R10",     "recent_len", "10", dict(recent_len=10)),
     ("R20",     "recent_len", "20", dict(recent_len=20)),
     ("R50",     "recent_len", "50", dict(recent_len=50)),
-    # --- gate init row ---
+
     ("g05",     "gate_init", "0.5", dict(gate_init=0.0)),
-    ("g73",     "gate_init", "0.73", dict(gate_init=0.9)),
+    ("g_0.73",  "gate_init", "0.73", dict(gate_init=0.9)),
     ("g9",      "gate_init", "0.79", dict(gate_init=1.3)),
-    # --- temperature row ---
+
     ("T01",     "temperature", "0.1", dict(temperature=0.1)),
     ("T02",     "temperature", "0.2", dict(temperature=0.2)),
     ("T03",     "temperature", "0.3", dict(temperature=0.3)),
-    # --- architecture rows ---
+
     ("L2",      "n_layers", "2", dict(n_layers=2)),
     ("L4",      "n_layers", "4", dict(n_layers=4)),
     ("D01",     "dropout", "0.1", dict(dropout=0.1)),
     ("D03",     "dropout", "0.3", dict(dropout=0.3)),
     ("gate_s",  "gate_structure", "scalar", dict(adaptive_gate=False)),
     ("gate_A",  "gate_structure", "per-item", dict(adaptive_gate=True)),
-    # --- content basis row ---
+
     ("basis_i2i",  "content_basis", "i2i(REF)", dict(basis="i2i")),
     ("basis_rand", "content_basis", "random-degraded", dict(basis="rand")),
-    # --- baselines (same optimal geometry, different variant) ---
+
     ("base_random", "baseline", "random", dict(variant="random")),
     ("base_none",   "baseline", "none", dict(variant="none")),
-    # --- module ablations on the optimal base ---
+
     ("abl_gate_f05", "ablation", "gate fixed 0.5", dict(gate_frozen=True, gate_init=0.0)),
     ("abl_mm1",      "ablation", "gate pinned 1.0", dict(gate_frozen=True, gate_init=10.0)),
     ("abl_noproj",   "ablation", "no mem proj", dict(use_mem_proj=False)),
     ("abl_fixtau",   "ablation", "tau frozen", dict(fixed_temp=True)),
 ]
-# rows whose factor VALUE equals the base value are exactly the REF run;
-# skip re-training them (data reuse, keeps the shared baseline single).
+
+
 def row_is_ref(base, row):
     tag, factor, value, ov = row
     if tag == "REF":
         return True
-    # a row that overrides nothing OR only overrides to the base value
+
     for k, v in ov.items():
         if k == "basis" and v == "i2i":
             continue
@@ -162,7 +162,7 @@ def main():
         variant = c.pop("variant", "content_i2i")
         c.pop("basis", None)
         g_epochs = c.pop("epochs"); g_pat = c.pop("patience")
-        # (re)load data for THIS geometry (bank/R differ across rows)
+
         cfg = DataConfig(domain=dom, recent_len=c["recent_len"],
                          bank_max=c["bank_max"])
         train, val, test_, _ = load_all(cfg, seed=0)
@@ -236,7 +236,7 @@ def main():
               f"gate {gate:.2f}, {rec['seconds']}s)", flush=True)
         del m, arr
 
-    # ---- paired baselines on the optimal geometry (same test, s0) ----
+
     if {"REF", "base_random", "base_none"} <= set(done):
         g_geo = dict(recent_len=base["recent_len"], bank_max=base["bank_max"])
         _, _, test_g, _ = load_all(DataConfig(domain=dom, **g_geo), seed=0)

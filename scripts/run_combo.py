@@ -1,12 +1,12 @@
-"""Train a single arbitrary combo (not a single-factor row) and record it.
 
-Used for probe combos like 160/B256/R50/g0.79/T0.2/4L/d0.3/scalar-gate that
-no base sweep covers.  Output: results/focused_internal/extra_combo_<dom>.json
-(append-safe; one record per combo tag).
 
-Usage:
-  python -m scripts.run_combo --domain amazon_books --cfg-file <base json> [--tag X1]
-"""
+
+
+
+
+
+
+
 from __future__ import annotations
 import argparse, json, time
 from pathlib import Path

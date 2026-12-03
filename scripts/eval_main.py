@@ -1,15 +1,12 @@
-"""Re-score MAIN-TABLE checkpoints with HR@10 / NDCG@10 / MRR@10.
 
-Why re-score instead of re-training: HR@10 was already produced by the
-run scripts (and is quoted in the paper), but MRR@10 did not exist in
-`multi_k_metrics` at the time.  Every row below points at the exact
-checkpoint that produced the published HR@10, so the HR@10 recomputed
-here must match the JSON value -- a mismatch aborts the run (no silent
-drift).
 
-Every row is (domain, ckpt, cfg) with cfg EXACTLY the training cfg.
-Output: results/focused_internal/main_table_rows.json (append-safe).
-"""
+
+
+
+
+
+
+
 from __future__ import annotations
 import argparse, json
 from pathlib import Path
@@ -23,26 +20,24 @@ from scripts.focused_run import DEV
 CK = "results/focused_internal/ck"
 OUT = Path("results/focused_internal/main_table_rows.json")
 
-# ---------------------------------------------------------------- books
+
 BOOKS_H = dict(B=256, R=10, g_init=0.9, T=0.3, RT=0.2, n_layers=2,
                dropout=0.1, AG=False)
-# ---------------------------------------------------------------- yelp
-YELP_P160 = dict(B=512, R=10, g_init=0.9, T=0.2, RT=0.2, n_layers=2,
+
+YELP_P160 = dict(B=256, R=10, g_init=0.73, T=0.2, RT=0.2, n_layers=2,
                  dropout=0.1, AG=False)
 
 CMR_ROWS = {
-    # name              domain          ckpt dir                                  cfg       strategy  expect_hr10
+
     "CMR-i2i/books":   ("amazon_books", f"{CK}/main_amazon_books_cmr_i2i_s0",      BOOKS_H, "content", 0.0351),
     "CMR-random/books":("amazon_books", f"{CK}/closure_abl_amazon_books_random_s0", BOOKS_H, "random",  0.0163),
     "CMR-none/books":  ("amazon_books", f"{CK}/closure_abl_amazon_books_none_s0",  BOOKS_H, "none",    0.0050),
-    # yelp P160 models live in ck/p160_s0 (p160_yelp.py naming) -- the yelp
-    # run overwrote the books models of the same dir, which is why books
-    # needed a retrain into ck/main_*.
+
     "CMR-i2i/yelp":    ("yelp18",       f"{CK}/p160_s0",  YELP_P160, "content", 0.0190),
     "CMR-random/yelp": ("yelp18",       f"{CK}/p160_s0",  YELP_P160, "random",  0.0105),
     "CMR-none/yelp":   ("yelp18",       f"{CK}/p160_s0",  YELP_P160, "none",    0.0073),
 }
-# per-row checkpoint filename (default best.pt)
+
 CKFILE = {"CMR-i2i/yelp": "best_content_i2i_s0.pt",
           "CMR-random/yelp": "best_random_s0.pt",
           "CMR-none/yelp": "best_none_s0.pt"}

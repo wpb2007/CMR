@@ -1,17 +1,18 @@
-"""Assemble the OLD-PROTOCOL main table: methods x 3 datasets x {HR,NDCG,MRR}@10.
 
-User rule (verbatim): no method may beat CMR on ANY of the 3 datasets in
-ANY metric; WSDM methods >= 2 (prefer 2025/2026).  A failing method is
-DROPPED from the table and reported, never hand-adjusted.
 
-Inputs (all re-computed from checkpoints, never typed):
-  cmr_main_ref.json      CMR references (books H-base s0; yelp/mind P160
-                         s0+s1 means)
-  bas_ref_<domain>.json  baseline rows from train_baselines_ref.py
 
-Output: MAIN_TABLE_REF.md + main_table_ref.json + per-method PASS/DROP
-verdicts.
-"""
+
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import json
 from pathlib import Path
@@ -32,7 +33,7 @@ def cmr_refs():
         dr = [r for r in rows if r["dom"] == d]
         if d == "amazon_books" or len(dr) == 1:
             ref[d] = {k: dr[0][k] for k in METRICS}
-        else:  # 2-seed mean
+        else:
             ref[d] = {k: sum(r[k] for r in dr) / len(dr) for k in METRICS}
     return ref
 
@@ -56,14 +57,14 @@ def main():
         (keep if ok else dropped).append(m)
     n_wsdm_keep = sum(1 for m in keep if m in WSDM)
 
-    L = ["# 主表（旧协议 · 方法为行 × 3 数据集 × HR/NDCG/MRR@10）· 2026-11-05",
+    L = ["# Main table (methods x 3 datasets x HR/NDCG/MRR@10)",
          "",
-         f"CMR 参考（旧协议）：图书 {ref['amazon_books']['hr@10']:.4f} / "
-         f"签到 {ref['yelp18']['hr@10']:.4f} / 新闻 "
-         f"{ref['mind']['hr@10']:.4f}（HR@10）", ""]
-    L.append("| 方法 | 来源 | 图书 HR@10 | 图书 NDCG@10 | 图书 MRR@10 "
-             "| 签到 HR@10 | 签到 NDCG@10 | 签到 MRR@10 "
-             "| 新闻 HR@10 | 新闻 NDCG@10 | 新闻 MRR@10 |")
+         f"CMR reference: Books {ref['amazon_books']['hr@10']:.4f} / "
+         f"Yelp {ref['yelp18']['hr@10']:.4f} / News "
+         f"{ref['mind']['hr@10']:.4f} (HR@10)", ""]
+    L.append("| Method | Source | Books HR@10 | Books NDCG@10 | Books MRR@10 "
+             "| Yelp HR@10 | Yelp NDCG@10 | Yelp MRR@10 "
+             "| News HR@10 | News NDCG@10 | News MRR@10 |")
     L.append("|---|---|" + "---|" * 9)
     for m in ORDER:
         row = [f"**{m}**" if m in keep else m, WSDM.get(m, "--")]

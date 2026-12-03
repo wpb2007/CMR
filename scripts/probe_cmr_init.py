@@ -1,5 +1,5 @@
-"""Diagnostic: CMR (content-i2i) trained with the standard 0.02 embedding
-init instead of the codebase default N(0,1).  Books H base, 40 epochs."""
+
+
 from __future__ import annotations
 import argparse, time
 from pathlib import Path

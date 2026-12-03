@@ -1,18 +1,18 @@
-"""Build a frozen item2vec content basis (skip-gram word2vec over user
-interaction sequences) for a domain.
 
-Unlike the i2i PPMI basis (global co-occurrence statistics, which has no
-discriminative power on dense small-pool corpora like ml-1m), item2vec
-learns *sequence-distributional* item vectors: items that appear in the
-same neighbourhood of a user's history share a vector.  Vectors are
-trained once, then FROZEN, so retrieval still indexes a domain-
-independent content space.  Fully reproducible (seeded).
 
-Output: data/<domain>/content_i2v.pt  (+ .json provenance), shape
-(vocab, c_dim), row 0 (padding) zeroed.
 
-Usage:  python -m scripts.build_item2vec --domain ml-1m
-"""
+
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 
 import argparse
@@ -51,13 +51,13 @@ def build_item2vec_basis(domain: str, c_dim: int = 128, window: int = 5,
     print(f"[i2v:{domain}] {len(seqs)} users, raw items={n_raw}, "
           f"vocab(after +1 shift)={vocab}", flush=True)
 
-    # ---- build the (center_item, context_item) skip-gram pair lists ONCE --
-    # Both sides are ITEM ids shifted by +1 to match the model's embedding
-    # table (0 = padding, item s -> row s+1, same convention as
-    # build_i2i_basis).  BUGFIX: the original appended the SEQUENCE
-    # POSITION i as the center, which trained the first ~60 rows of the
-    # item table as position vectors and polluted the real item vectors;
-    # the center is the item at position i, i.e. u[i] + 1.
+
+
+
+
+
+
+
     centers: list[int] = []
     context: list[int] = []
     rng0 = np.random.default_rng(seed)
@@ -66,12 +66,12 @@ def build_item2vec_basis(domain: str, c_dim: int = 128, window: int = 5,
         L = len(u)
         idx = np.arange(L) if L <= 60 else rng0.choice(L, 60, replace=False)
         for i in idx:
-            c = u[i] + 1                      # shifted index of the center item
+            c = u[i] + 1
             for j in range(max(0, i - window), min(L, i + window + 1)):
                 if j == i:
                     continue
                 centers.append(c)
-                context.append(u[j] + 1)      # shifted index of the context item
+                context.append(u[j] + 1)
         if len(centers) > max_pairs:
             break
     n_pairs = len(centers)
@@ -96,7 +96,7 @@ def build_item2vec_basis(domain: str, c_dim: int = 128, window: int = 5,
             sel = perm[i:i + batch]
             c = c_all[sel].to(dev)
             x = x_all[sel].to(dev)
-            centers_v = W_in(c)                          # (B, c_dim)
+            centers_v = W_in(c)
             logits = torch.mm(centers_v, W_out.weight.t())
             loss = -torch.log_softmax(logits, dim=1) \
                 [torch.arange(len(c), device=dev), x].mean()

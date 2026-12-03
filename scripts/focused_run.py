@@ -1,20 +1,21 @@
-"""Focused optimized experiment (代码_优化版).
 
-Per LCF domain, trains 4 variants and runs PAIRED significance:
 
-  none           -- plain SASRec (memory off)
-  random         -- UniformRetriever (whole bank, no selectivity)
-  content_i2i    -- ContentRetriever over the DATA-DERIVED i2i basis  (new)
-  content_rand   -- ContentRetriever over the original random basis   (control)
 
-Geometry = tuned per-domain protocol (R=10 B=512; books/yelp lr=0.0005 T=0.2,
-ml-1m lr=0.002 T=0.1; 40 ep).  Reports the learned memory gate per variant.
 
-Goal: content_i2i > random > none (paired p<0.05), and content_i2i >
-content_rand (real content signal beats a random basis).
 
-Usage:  python -m scripts.focused_run --domains amazon_books,yelp18,ml-1m
-"""
+
+
+
+
+
+
+
+
+
+
+
+
+
 from __future__ import annotations
 import argparse, json, time
 from pathlib import Path
@@ -27,7 +28,7 @@ from mlmemory.metrics import multi_k_metrics
 from mlmemory.model import MemorySASRec
 from mlmemory.content import random_content_basis
 
-# per-domain tuned geometry (final protocol from MEMORY.md)
+
 GEO = {
     "amazon_books": dict(recent_len=10, bank_max=512, epochs=40, lr=0.0005,
                          temperature=0.2, batch_size=1024),
@@ -102,7 +103,7 @@ def hr10_arr(model, test):
 
 
 def paired(a, b):
-    """Per-sample HR@10 arrays -> paired t-test on (b - a)."""
+
     diff = b - a
     p = float(stats.ttest_rel(b, a)[1])
     nz = diff != 0

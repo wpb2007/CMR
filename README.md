@@ -57,15 +57,14 @@ basis carries no trainable in-domain parameter.
 
 ## Settings reported in the paper
 
-Main runs (P160 protocol): `R=10`, `B=256`, gate initialized at `0.73`
-(learned gate logit `gate_init=0.9` in the code, which yields
-`g=0.73` after one sigmoid pass), up to 160 epochs with
+Main runs (P160 protocol): `R=10`, `B=256`, gate logit initialized at
+`0.73` (`gate_init=0.73` in the code), up to 160 epochs with
 validation-driven early stopping, two seeds per dataset trained from
 scratch, learning rate `5e-4`, loss temperature `T=0.2`, batch `1024`.
 The focused figure-2 run uses the same budget with `B=512`, `T=0.2` and
 three seeds. The sweeps and ablations (Tables 3-4) use the Books H
-base: `R=10`, `B=256`, `gate_init=0.9`, `T=0.3`, the reference
-score `0.0351`. All drivers are under `scripts/`; see in particular
+base: `R=10`, `B=256`, `gate_init=0.9` (gate logit 0.9), `T=0.3`, the
+reference score `0.0351`. All drivers are under `scripts/`; see in particular
 `p160_yelp.py`, `retrain_p160_books.py`, `abl_v3.py` /
 `ablate_modules.py` (Table 4 rows), and `internal_sweep.py` /
 `param_gap.py` (Table 3 rows).
@@ -76,15 +75,18 @@ Amazon Books and Yelp18 check-ins follow the user-level
 leave-consecutive-feedback (LCF) protocol: each user's history is
 sliced into consecutive training / validation / test prefixes, so no
 interaction crosses a split, and validation and test users are split
-by user-index parity. The split files under `data/` already follow
-this protocol (`train.txt` / `test.txt` lines share no user). Item
-identifiers are offset by +1, with index 0 reserved for padding.
-Frozen content bases (`content_i2i.pt`, `content_i2v.pt`,
-`content.pt`) are pre-computed offline from the training split only,
-row-normalized with row 0 zeroed, and are loaded as-is by
+by user-index parity (the split files follow this protocol:
+`train.txt` / `test.txt` lines share no user). Item identifiers are
+offset by +1, with index 0 reserved for padding. Frozen content bases
+(`content_i2i.pt`, `content_i2v.pt`, `content.pt`) are pre-computed
+offline from the training split only, row-normalized with row 0
+zeroed, and are loaded as-is by
 `mlmemory.content.content_basis_for_domain`; they carry no trainable
 in-domain parameter and are what makes a catalog change cost only
-their rebuilding.
+their rebuilding. The basis tensors and the LCF split files are not
+shipped in this artifact; rebuild the bases with
+`scripts/build_i2i_basis.py` / `scripts/build_item2vec.py` and point
+`mlmemory.data.DATASETS` at the split files.
 
 ## Reproducing a run
 

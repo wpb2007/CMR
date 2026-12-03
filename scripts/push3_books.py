@@ -1,11 +1,11 @@
-"""P160 protocol, CLEAN version (push3): both seeds trained FRESH for
-160 epochs, patience 10, val-HR@10 early-stop, per-sample paired tests.
 
-    G73 (gate_init=0.9) + 160 epochs; variants content_i2i / random / none
-    seeds: s0, s1 (same protocol, both from scratch -> comparable)
 
-Output: results/focused_internal/p160_amazon_books.json
-"""
+
+
+
+
+
+
 from __future__ import annotations
 import json, time
 from pathlib import Path

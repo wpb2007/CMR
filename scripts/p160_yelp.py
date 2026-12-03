@@ -1,11 +1,12 @@
-"""P160 protocol, CLEAN version (push3): both seeds trained FRESH for
-160 epochs, patience 10, val-HR@10 early-stop, per-sample paired tests.
 
-    G73 (gate_init=0.9) + 160 epochs; variants content_i2i / random / none
-    seeds: s0, s1 (same protocol, both from scratch -> comparable)
 
-Output: results/focused_internal/p160_yelp18.json
-"""
+
+
+
+
+
+
+
 from __future__ import annotations
 import json, time
 from pathlib import Path
@@ -16,10 +17,12 @@ from scipy import stats
 from mlmemory.data import DataConfig, load_all
 from mlmemory.metrics import multi_k_metrics
 from mlmemory.model import MemorySASRec
-from scripts.focused_run import GEO, DEV
+from scripts.focused_run import DEV
 
 EPOCHS, PATIENCE = 160, 10
-CFG = dict(n_layers=2, dropout=0.1, gate_init=0.9)
+GEO = dict(recent_len=10, bank_max=256, lr=0.0005, temperature=0.2,
+           batch_size=1024)
+CFG = dict(n_layers=2, dropout=0.1, gate_init=0.73)
 VARIANTS = ["content_i2i", "random", "none"]
 STRAT = {"content_i2i": "content", "random": "random", "none": "none"}
 
@@ -94,13 +97,13 @@ def main():
     out = Path("results/focused_internal")
     out.mkdir(parents=True, exist_ok=True)
     dom = "yelp18"
-    g = dict(GEO[dom])
+    g = dict(GEO)
     train, val, test, vocab = load_all(DataConfig(
         domain=dom, recent_len=g["recent_len"], bank_max=g["bank_max"]),
         seed=0)
     ci2i = torch.load(Path("data") / dom / "content_i2i.pt",
                       map_location="cpu").to(DEV, dtype=torch.float32)
-    print(f"\n##### P160-Y {dom} G73 {EPOCHS}ep patience{PATIENCE} "
+    print(f"\n##### P160-Y {dom} {EPOCHS}ep patience{PATIENCE} "
           f"train={len(train)} test={len(test)}", flush=True)
     rows = {}
     for seed in [0, 1]:
@@ -123,7 +126,7 @@ def main():
             + f"  (i2i>rnd p={rows[tag]['paired']['i2i_vs_random']['p']:.1e})"
             + f"  ({time.time()-t0:.0f}s)", flush=True)
         del models, arr
-    (out / "p160y_yelp18.json").write_text(
+    (out / "p160_yelp18.json").write_text(
         json.dumps(rows, indent=2, default=float))
     print("\n-- P160-CLEAN summary --")
     for k, r in rows.items():
