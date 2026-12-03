@@ -32,9 +32,13 @@ the paper can separate the gain of *reading more* from the gain of
 | `mlmemory/metrics.py` | batched HR@K / NDCG@K / MRR@K with per-sample arrays for the paired tests |
 | `mlmemory/model_v2.py` | internal variant kept for reference; **the paper uses `model.py`** |
 | `scripts/` | experiment drivers: main-table / P160 protocol runs (`p160_yelp.py`, `retrain_p160_books.py`), parameter and ablation sweeps (`abl_v3.py`, `ablate_modules.py`, `internal_sweep.py`), frozen-basis builders (`build_i2i_basis.py`, `build_item2vec.py`), and the paired-significance / Holm-correction tests (`significance.py`, `verify_sig_B_holm.py`) |
-| `data/amazon_books/` | Amazon Books LCF split plus the frozen `content_i2i.pt` / `content_i2v.pt` / `content.pt` bases actually used for the Books results in the paper |
-| `data/yelp18/` | Yelp18 check-in LCF split plus the corresponding frozen bases used for the Check-ins results in the paper |
-| `data/ml-1m/`, `data/mind/` | development-only domains used for internal null checks during model design; not part of the paper's reported results |
+
+The frozen basis tensors and the dataset files are not part of this
+artifact. The `scripts/` drivers and the `mlmemory` package are the
+reference for the equations above; the two adapted variants of the
+main table (linear pooling and input augmentation) are built on the
+same encoder inside the drivers, so they are described in the paper
+rather than shipped as separate model files.
 
 ## Paper names to code names
 
@@ -92,6 +96,8 @@ cross-entropy over the full vocabulary (`next_item_loss`) and score
 with `multi_k_metrics` from `mlmemory.metrics`. For the exact
 P160-protocol runs and paired significance tests reported in the
 paper, run `python -m scripts.p160_yelp` and
-`python -m scripts.retrain_p160_books` respectively; the frozen bases
-already shipped under `data/` are used directly and need not be
-rebuilt.
+`python -m scripts.retrain_p160_books` respectively; the frozen content
+bases referenced by these drivers can be rebuilt from the training
+split with `build_i2i_basis.py` / `build_item2vec.py` (seeded,
+deterministic), or supplied as any `(vocab, c_dim)` float tensor via
+`content_features`.
